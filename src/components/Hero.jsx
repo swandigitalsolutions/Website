@@ -31,9 +31,11 @@ function Selected({ children }) {
           <i />
           <i />
         </span>
-        <svg className="ht-cursor" viewBox="0 0 24 24" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round">
-          <path d="M4 2.5 19.5 12l-7 1.6L9 20.5 4 2.5Z" />
-        </svg>
+        <span className="ht-track">
+          <svg className="ht-cursor" viewBox="0 0 24 24" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round">
+            <path d="M4 2.5 19.5 12l-7 1.6L9 20.5 4 2.5Z" />
+          </svg>
+        </span>
       </span>
     </span>
   )

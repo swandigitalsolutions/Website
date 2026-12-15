@@ -56,9 +56,6 @@
     font-weight: 700;
     text-wrap: balance;
   }
-  p {
-    text-wrap: pretty;
-  }
   [id] {
     scroll-margin-top: 4.5rem;
   }
@@ -210,8 +207,11 @@
     rgb(var(--red) / 0.04) 75%,
     transparent
   );
+}
+/* Only the hero's light drifts; elsewhere it stays still, so scrolling
+   never has to redraw it. */
+#top .glow {
   animation: drift 18s ease-in-out infinite alternate;
-  will-change: transform;
 }
 @keyframes drift {
   to {
@@ -382,12 +382,18 @@
   height: 0.32em;
   translate: -12% -8%;
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.5));
+}
+/* The pointer rides a box the size of the frame, which slides from the
+   frame's top-left corner to rest on it: a transform, so the page is never
+   laid out again while it moves. */
+.ht-track {
+  position: absolute;
+  inset: 0;
   animation: ht-drag 0.9s cubic-bezier(0.65, 0, 0.35, 1) 1s both;
 }
 @keyframes ht-drag {
   from {
-    left: 0;
-    top: 0;
+    transform: translate(-100%, -100%);
   }
 }
 
@@ -555,8 +561,9 @@
 }
 /* Cards lift towards the pointer, their edge warms and the icon answers. */
 .spot {
+  /* translate, not transform: the scroll entrance animates transform. */
   transition:
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    translate 600ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 400ms,
     box-shadow 600ms;
 }
@@ -568,7 +575,7 @@
 }
 @media (hover: hover) {
   .spot:hover {
-    transform: translateY(-6px);
+    translate: 0 -6px;
     border-color: rgb(var(--red) / 0.45);
     box-shadow: 0 24px 60px -24px rgb(var(--red) / 0.45);
   }
@@ -602,6 +609,85 @@
   }
   to {
     background-position: 0% 0;
+  }
+}
+
+/* ---------- Scroll entrances (classes set by src/motion/site-motion.js) ------
+   Only elements still below the fold get .will-in, so nothing is hidden
+   without JavaScript or after a jump. Transform and opacity only, as CSS
+   transitions: the browser runs them off the main thread. */
+.will-in[data-in],
+.will-in[data-grow],
+.will-in[data-stagger] > * {
+  opacity: 0;
+}
+.will-in[data-in] {
+  transform: translate3d(0, 40px, 0);
+}
+.will-in[data-in='right'] {
+  transform: translate3d(60px, 0, 0);
+}
+.will-in[data-grow] {
+  transform: scale(0.9);
+}
+.will-in[data-stagger] > * {
+  transform: translate3d(0, 56px, 0) scale(0.96);
+}
+.is-in[data-in],
+.is-in[data-grow],
+.is-in[data-stagger] > * {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-in[data-grow] {
+  transition-duration: 1100ms, 1300ms;
+}
+/* Items arrive 110ms apart; the hover effects (.spot) keep their own timing. */
+.is-in[data-stagger] > * {
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 110ms),
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 110ms),
+    translate 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 400ms,
+    box-shadow 600ms;
+}
+.will-split {
+  visibility: hidden;
+}
+
+/* Process: the giant numbers drift and brighten, and the line draws itself,
+   tied to the scroll by the browser itself (no script per frame). Where
+   scroll-driven animations are not supported they simply show finished. */
+@media (prefers-reduced-motion: no-preference) {
+@supports (animation-timeline: view()) {
+  [data-step] {
+    animation: step-drift linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 55%;
+  }
+  [data-progress] {
+    animation: line-draw linear both;
+    animation-timeline: view();
+    animation-range: cover 12% cover 82%;
+  }
+}
+}
+@keyframes step-drift {
+  from {
+    transform: translate3d(0, 22%, 0);
+    opacity: 0.25;
+  }
+  to {
+    transform: translate3d(0, -8%, 0);
+    opacity: 1;
+  }
+}
+@keyframes line-draw {
+  from {
+    transform: scaleY(0);
   }
 }
 

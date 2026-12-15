@@ -55,8 +55,8 @@ export default function Navbar({ localIds = ALL_IDS }) {
   const surface = !scrolled
     ? 'border-transparent'
     : tone === 'dark'
-      ? 'border-line/10 bg-night/75 backdrop-blur-xl'
-      : 'border-line/10 bg-paper/85 backdrop-blur-xl'
+      ? 'border-line/10 bg-night/95'
+      : 'border-line/10 bg-paper/95'
 
   return (
     <>

@@ -5,11 +5,6 @@ const idle = (fn, timeout) => (window.requestIdleCallback || ((cb) => setTimeout
 export function startMotion() {
   let stop
   let cancelled = false
-  // Eased wheel scrolling starts at once (small), so the first scroll glides.
-  let stopSmooth
-  import('./smooth-scroll').then(({ initSmoothScroll }) => {
-    if (!cancelled) stopSmooth = initSmoothScroll()
-  })
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     idle(() => {
       import('./site-motion').then(({ initMotion }) => {
@@ -38,7 +33,6 @@ export function startMotion() {
   return () => {
     cancelled = true
     stop?.()
-    stopSmooth?.()
     stopHero?.()
     stopDevices?.()
     stopVideos?.()
