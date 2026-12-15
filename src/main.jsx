@@ -1,17 +1,14 @@
 import React, { startTransition } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { EAGER_ISLANDS, ISLANDS } from './islands'
+import { startChat, startMotion } from './motion/start'
 import './index.css'
-
-const idle = (fn, timeout = 1500) =>
-  (window.requestIdleCallback || ((cb) => setTimeout(cb, 200)))(fn, { timeout })
 
 // Start one section: load only its code, then make its existing HTML interactive.
 function start(el) {
   if (el.dataset.started) return
   el.dataset.started = 'true'
-  const name = el.dataset.island
-  ISLANDS[name]().then(({ default: Component }) => {
+  ISLANDS[el.dataset.island]().then(({ default: Component }) => {
     startTransition(() => {
       hydrateRoot(el, <Component />)
     })
@@ -19,7 +16,6 @@ function start(el) {
 }
 
 function bootIslands() {
-  const islands = [...document.querySelectorAll('[data-island]')]
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
@@ -28,34 +24,23 @@ function bootIslands() {
         start(entry.target.parentElement)
       })
     },
-    { rootMargin: '500px 0px' },
+    { rootMargin: '900px 0px' },
   )
-
-  islands.forEach((el) => {
+  document.querySelectorAll('[data-island]').forEach((el) => {
     // A tap or keypress inside a section starts it immediately.
     el.addEventListener('pointerdown', () => start(el), { once: true, passive: true })
     el.addEventListener('focusin', () => start(el), { once: true })
-    if (EAGER_ISLANDS.includes(el.dataset.island)) idle(() => start(el))
+    if (EAGER_ISLANDS.includes(el.dataset.island)) start(el)
     else if (el.firstElementChild) observer.observe(el.firstElementChild)
   })
-
-  // The chat assistant is not needed for first paint.
-  const chat = document.getElementById('chat-root')
-  if (chat) {
-    setTimeout(() => {
-      idle(() => {
-        import('./components/ChatWidget').then(({ default: ChatWidget }) => {
-          createRoot(chat).render(<ChatWidget />)
-        })
-      })
-    }, 3500)
-  }
 }
 
 // Production pages are pre-rendered; `npm run dev` renders the full app.
 const root = document.getElementById('root')
 if (root.hasChildNodes()) {
   bootIslands()
+  startMotion()
+  startChat((el, Chat) => createRoot(el).render(<Chat />))
 } else {
   import('./App.jsx').then(({ default: App }) => {
     createRoot(root).render(

@@ -9,15 +9,6 @@
  * To "retrain" the bot, just edit the entries below.
  */
 
-export const COMPANY = {
-  name: 'Swan Digital Solutions',
-  phone: '+91 83105 79306',
-  phoneHref: 'tel:+918310579306',
-  email: 'swandigitalsolutions@gmail.com',
-  website: 'www.swandigitalsolutions.com',
-  location: 'Devanahalli',
-}
-
 export const KB = [
   {
     id: 'greeting',
@@ -35,7 +26,7 @@ export const KB = [
     id: 'services-overview',
     keywords: ['services', 'what do you offer', 'offerings', 'what can you build', 'help with', 'products'],
     answer:
-      'We offer nine core services: Business Websites, Hotel & Restaurant Websites, School Management Systems, Business Management Software, Business Analysis & Growth, Custom Web Applications, Website Maintenance, AI Solutions & Automation, and Digital Marketing Support.',
+      'We offer five services: Website Development, Software Development (including ERP and school management systems), AI Solutions & Automation, Digital Marketing, and Business Analysis & Growth.',
   },
   {
     id: 'websites',
@@ -83,7 +74,7 @@ export const KB = [
     id: 'ai',
     keywords: ['ai', 'artificial intelligence', 'automation', 'chatbot', 'bot', 'automate', 'machine learning'],
     answer:
-      'Swan Digital Solutions is developing AI-powered experiences, including the tile visualizer shown in the Work section. The on-page website planner and chat assistant use local rules; they do not call an AI model.',
+      'Swan Digital Solutions is developing AI-powered experiences, including the tile visualizer shown in the Work section. This chat assistant uses local rules; it does not call an AI model.',
   },
   {
     id: 'marketing',
@@ -113,19 +104,19 @@ export const KB = [
     id: 'pricing',
     keywords: ['price', 'pricing', 'cost', 'quote', 'budget', 'rate', 'how much', 'charges', 'estimate'],
     answer:
-      "Pricing is scoped to the project. Use the contact form or email swandigitalsolutions@gmail.com to request a quote.",
+      "Pricing is scoped to the project. Use the contact form or email hello@swandigitalsolutions.com to request a quote.",
   },
   {
     id: 'contact',
     keywords: ['contact', 'reach', 'get in touch', 'talk', 'call', 'phone', 'email', 'enquiry', 'inquiry', 'hire', 'start'],
     answer:
-      'You can call +91 83105 79306, email swandigitalsolutions@gmail.com, or use the contact form on this site to reach the team.',
+      'You can call +91 83105 79306, email hello@swandigitalsolutions.com, or use the contact form on this site to reach the team.',
   },
   {
     id: 'location',
     keywords: ['where', 'location', 'based', 'office', 'address', 'country', 'remote'],
     answer:
-      'Swan Digital Solutions is based in Devanahalli, India and works with clients remotely.',
+      'Swan Digital Solutions is based in Devanahalli, Bengaluru, and works with clients remotely.',
   },
   {
     id: 'thanks',
@@ -141,7 +132,7 @@ const STOP = new Set([
 ])
 
 const FALLBACK =
-  "I'm not certain about that one. I can help with our services, process, timelines, pricing and contact details — or reach the team directly at swandigitalsolutions@gmail.com / +91 83105 79306.";
+  "I'm not certain about that one. I can help with our services, process, timelines, pricing and contact details — or reach the team directly at hello@swandigitalsolutions.com / +91 83105 79306.";
 
 /**
  * Score the query against every KB entry and return the best answer.

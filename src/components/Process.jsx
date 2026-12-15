@@ -1,37 +1,65 @@
-import SplitText from './SplitText'
-import SectionEyebrow from './SectionEyebrow'
-
-const STEPS = [
-  { n: '01', title: 'Discover', desc: 'We learn your business, goals and audience before a single pixel is designed.' },
-  { n: '02', title: 'Design', desc: 'A premium, on-brand interface — reviewed with you until it feels exactly right.' },
-  { n: '03', title: 'Develop', desc: 'Clean, fast, secure code built on modern frameworks and best practice.' },
-  { n: '04', title: 'Deliver', desc: 'Launch, then ongoing maintenance and support so things keep running smoothly.' },
+const STAGES = [
+  {
+    title: 'Discover',
+    line: 'We start with your business.',
+    text: 'We learn how you work, who your customers are and what the project has to achieve, then agree the scope in writing.',
+  },
+  {
+    title: 'Design',
+    line: 'You see it before we build it.',
+    text: 'A considered design and user experience, reviewed with you screen by screen until it is right.',
+  },
+  {
+    title: 'Develop',
+    line: 'Built properly, shown as it grows.',
+    text: 'Quality engineering with attention to speed, security and detail. You review working versions along the way.',
+  },
+  {
+    title: 'Deliver',
+    line: 'Launch, then we stay.',
+    text: 'We test, launch and stay on with maintenance, updates and support from the same team.',
+  },
 ]
 
+/** Four stages. The giant numbers alternate sides and drift as you scroll. */
 export default function Process() {
   return (
-    <section id="process" className="sheet sheet-alt py-20 sm:py-28 md:py-36">
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10">
-        <div className="max-w-2xl mb-12 sm:mb-16">
-          <SectionEyebrow>How We Work</SectionEyebrow>
-          <SplitText
-            className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight"
-            segments={['A clear path from', { text: 'idea to launch.', className: 'text-gradient' }]}
-          />
+    <section id="process" data-tone="dark" className="panel band overflow-hidden">
+      <div className="shell">
+        <div className="mx-auto max-w-[44rem] text-center">
+          <p className="kicker">Our process</p>
+          <h2 data-split className="mt-4 text-title">
+            <span className="block">From first conversation</span>
+            <span className="tone-2 block">to launch, and after</span>
+          </h2>
         </div>
 
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-8 relative">
-          <div className="hidden md:block absolute top-8 left-8 right-8 h-[2px] rounded-full bg-red-gradient" />
-          {STEPS.map((s) => (
-            <div key={s.n} className="relative">
-              <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl border border-red bg-red font-display font-semibold text-plainwhite shadow-glow">
-                {s.n}
+        <ol className="relative mx-auto mt-16 grid max-w-[64rem] gap-16 md:mt-24 md:gap-24">
+          <span aria-hidden="true" className="process-line max-md:hidden">
+            <span data-progress />
+          </span>
+          {STAGES.map((s, i) => (
+            <li key={s.title} className="grid items-center gap-4 md:grid-cols-2 md:gap-12">
+              <span
+                aria-hidden="true"
+                data-step
+                className={`step-number block text-[clamp(7rem,4rem+14vw,15rem)] font-extrabold leading-[0.8] tracking-[-0.06em] tabular-nums ${
+                  i % 2 ? 'md:order-last md:text-left' : 'md:text-right'
+                }`}
+              >
+                {i + 1}
+              </span>
+              <div data-in className={i % 2 ? 'md:text-right' : ''}>
+                <h3 className="text-heading">
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {s.title}
+                </h3>
+                <p className="mt-2 font-semibold">{s.line}</p>
+                <p className={`mt-3 max-w-[26rem] text-muted ${i % 2 ? 'md:ml-auto' : ''}`}>{s.text}</p>
               </div>
-              <h3 className="mt-6 font-display text-xl font-semibold">{s.title}</h3>
-              <p className="mt-2 text-sm text-mist leading-relaxed">{s.desc}</p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   )

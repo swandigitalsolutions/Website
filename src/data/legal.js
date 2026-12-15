@@ -11,16 +11,9 @@
  * Review this copy with your own adviser before relying on it.
  */
 
-export const COMPANY = {
-  name: 'Swan Digital Solutions',
-  email: 'swandigitalsolutions@gmail.com',
-  phone: '+91 83105 79306',
-  phoneHref: 'tel:+918310579306',
-  location: 'Devanahalli, Bengaluru Rural, Karnataka, India',
-  site: 'https://www.swandigitalsolutions.com',
-}
+import { COMPANY } from './company.js'
 
-export const LAST_UPDATED = '25 November 2026'
+export const LAST_UPDATED = '15 December 2026'
 
 export const PRIVACY = {
   slug: 'privacy-policy',
@@ -46,7 +39,7 @@ export const PRIVACY = {
         'We only collect information you choose to give us, plus a small amount of technical data needed to run the site.',
         {
           list: [
-            'Contact form: your name, email address, phone number (optional), the type of project and the message you write. If you use the website planner or the internship section, the brief it creates is added to your message.',
+            'Contact form: your name, email address, phone number, the service you need, your budget (optional) and the message you write. If you start from the internship section, a short introduction is added to your message for you to edit.',
             'Direct contact: anything you send us by email, phone or WhatsApp, such as project details, files, your business name or, for internships, your CV and college details.',
             'Client projects: billing details, business information and content you provide so we can deliver the work you hire us for.',
             'Technical data: your browser and device send standard information (such as IP address and browser type) to our hosting provider when the page loads. We do not use this to identify you.',
@@ -75,8 +68,8 @@ export const PRIVACY = {
       title: 'Cookies and browser storage',
       body: [
         'We do not use advertising or tracking cookies, and we do not run third-party analytics on this site. Our fonts are served from our own website, not from Google Fonts.',
-        'When you use the website planner or the internship section, the brief it creates is kept in your browser’s session storage ("sds_planner_brief") so it can be filled into the contact form. It never leaves your device unless you submit the form, and your browser deletes it when you close the tab.',
-        'The website planner and the chat assistant run entirely in your browser. What you choose or type into them is not sent to us or to any server.',
+        'When you start an enquiry from the internship section, its short introduction is kept in your browser’s session storage ("sds_enquiry_brief") so it can be filled into the contact form. It never leaves your device unless you submit the form, and your browser deletes it when you close the tab.',
+        'The chat assistant runs entirely in your browser. What you type into it is not sent to us or to any server. If you choose to speak instead, your browser’s own speech recognition service processes the audio.',
       ],
     },
     {

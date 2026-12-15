@@ -1,6 +1,7 @@
 // After `vite build`, bake the rendered HTML of every page into dist/ so text,
 // headings and links are in the HTML before any JavaScript runs (crawlable
 // content, faster first paint). The browser then hydrates it.
+import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -10,6 +11,13 @@ import { LEGAL_PAGES } from '../src/data/legal.js'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const { render, renderLegal } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href)
+
+// Constant text, so the Content-Security-Policy in vercel.json can allow it by hash.
+const LOADER = `(function(){var a=document.currentScript.dataset.app,d=0;function g(){if(d)return;d=1;import(a)}addEventListener('pointerdown',g,{once:true,passive:true});addEventListener('keydown',g,{once:true});function i(){(window.requestIdleCallback||function(f){setTimeout(f,200)})(g,{timeout:1500})}document.readyState==='complete'?i():addEventListener('load',i,{once:true})})()`
+const loaderHash = `'sha256-${createHash('sha256').update(LOADER).digest('base64')}'`
+if (!fs.readFileSync(path.join(root, 'vercel.json'), 'utf8').includes(loaderHash)) {
+  throw new Error(`The page loader changed. Put ${loaderHash} in the script-src of vercel.json.`)
+}
 
 function bake(file, slug, legal = false) {
   const html = fs
@@ -21,7 +29,10 @@ function bake(file, slug, legal = false) {
     // Paint the pre-rendered page first. The app starts once the page has
     // loaded and the browser is idle, or at once on the first tap or key press.
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
-    .replace(/<script type="module"[^>]*src="(\/assets\/[^"]+\.js)"[^>]*><\/script>/, (_, src) => `<script>(function(){var d=0;function g(){if(d)return;d=1;import(${JSON.stringify(src)})}addEventListener('pointerdown',g,{once:true,passive:true});addEventListener('keydown',g,{once:true});function i(){(window.requestIdleCallback||function(f){setTimeout(f,200)})(g,{timeout:1500})}document.readyState==='complete'?i():addEventListener('load',i,{once:true})})()</script>`)
+    .replace(
+      /<script type="module"[^>]*src="(\/assets\/[^"]+\.js)"[^>]*><\/script>/,
+      (_, src) => `<script data-app="${src}">${LOADER}</script>`,
+    )
   const marker = legal
     ? `<div id="root" data-legal="${slug}"></div>`
     : slug ? `<div id="root" data-service="${slug}"></div>` : '<div id="root"></div>'

@@ -14,6 +14,7 @@ export const SERVICE_LIST = [
   { slug: 'hotel-restaurant-websites', name: 'Hotel & Restaurant Websites', status: 'published' },
   { slug: 'ai-solutions', name: 'AI Solutions & Automation', status: 'published' },
   { slug: 'digital-marketing', name: 'Digital Marketing', status: 'published' },
+  { slug: 'business-growth', name: 'Business Analysis & Growth', status: 'published' },
   { slug: 'seo', name: 'SEO Services', status: 'draft' },
   { slug: 'social-media-marketing', name: 'Social Media Marketing', status: 'draft' },
 ]

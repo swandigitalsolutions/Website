@@ -1,145 +1,131 @@
-
-import { ArrowRight } from 'lucide-react'
-import SwanMark from './SwanMark'
-import BrowserMockup from './BrowserMockup'
-import Tilt from './Tilt'
-import CountUp from './CountUp'
-import SplitText from './SplitText'
-import Magnetic from './Magnetic'
-import { heroDelay } from '../lib/intro'
+import { ArrowRight, Bot, Code2, Megaphone, MonitorSmartphone } from 'lucide-react'
 import { PROJECTS } from '../data/projects'
 
-const D = heroDelay()
+// One tap from the hero to the enquiry form with the service already chosen
+// (src/motion/hero-type.js hands the choice to EnquiryForm).
+const NEEDS = [
+  { label: 'A new website', service: 'Website Development', Icon: MonitorSmartphone },
+  { label: 'Custom software', service: 'Software Development', Icon: Code2 },
+  { label: 'AI and automation', service: 'AI Solutions & Automation', Icon: Bot },
+  { label: 'More customers online', service: 'Digital Marketing', Icon: Megaphone },
+]
 
-// hero entrance runs in CSS (`.hero-in` in index.css) so it starts with the
-// first paint — `--d` is each element's delay in seconds
-const delay = (i) => ({ '--d': `${(D + i * 0.08).toFixed(2)}s` })
-
-const BADGE_TEXT = 'SWAN DIGITAL SOLUTIONS · INNOVATE · BUILD · GROW · '
-
-export default function Hero() {
-  // No scroll-linked parallax here: when the page is pre-rendered there is
-  // no scroll position, so it baked the hero text into the HTML fully faded
-  // out (opacity 0) until JavaScript loaded — the main cause of a slow LCP.
-
+/** One word of the headline, rising into place in turn (`n` is its order). */
+function W({ n, children }) {
   return (
-    <section id="top" className="relative pt-32 pb-20 sm:pt-40 sm:pb-24 md:pt-48 md:pb-32 overflow-hidden">
-      {/* animated aurora + grid backdrop */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="aurora absolute -inset-x-24 -top-40 h-[820px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />
-      </div>
-      <div className="absolute inset-0 noise-grid pointer-events-none [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent_75%)]" />
+    <span className="rw" style={{ '--w': n }}>
+      {children}
+    </span>
+  )
+}
 
-      <div className="max-w-7xl mx-auto px-5 sm:px-6 md:px-10 grid grid-cols-1 md:grid-cols-2 gap-14 md:gap-16 items-center relative">
-        <div>
-          <div
-            style={delay(0)}
-            className="hero-in eyebrow inline-flex items-center gap-2.5 rounded-2xl border border-red/20 bg-white/90 px-3.5 py-2 text-red mb-6 sm:mb-7 shadow-card !tracking-[0.12em] !text-[0.66rem] leading-relaxed"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-red" />
-            </span>
-            Websites &middot; Business Software &middot; AI &middot; Business Analysis &amp; Growth
-          </div>
+/** "digital", being selected in a design tool: a frame drags itself around it. */
+function Selected({ children }) {
+  return (
+    <span className="ht-select">
+      {children}
+      <span aria-hidden="true" className="ht-frame">
+        <span className="ht-box">
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+        <svg className="ht-cursor" viewBox="0 0 24 24" fill="#fff" stroke="#000" strokeWidth="1.4" strokeLinejoin="round">
+          <path d="M4 2.5 19.5 12l-7 1.6L9 20.5 4 2.5Z" />
+        </svg>
+      </span>
+    </span>
+  )
+}
 
-          <SplitText
-            as="h1"
-            onMount
-            delay={D + 0.1}
-            stagger={0.07}
-            className="font-display text-[2.6rem] leading-[1.06] sm:text-6xl lg:text-7xl sm:leading-[1.04] font-semibold tracking-tight"
-            segments={[
-              'Software company',
-              '\n',
-              'in Devanahalli,',
-              '\n',
-              { text: 'Bengaluru.', className: 'text-gradient-live' },
-            ]}
-          />
+/** "experiences", filled with pixels that settle into a gradient (hero-type.js). */
+function Pixels({ children }) {
+  return (
+    <span className="ht-pixels rw" style={{ '--w': 2 }} data-pixels>
+      {children}
+    </span>
+  )
+}
 
-          <p
-            style={delay(4)}
-            className="hero-in mt-7 text-base sm:text-lg text-mist max-w-lg leading-relaxed"
-          >
-            Swan Digital Solutions is a software and website development company
-            in Devanahalli, Bengaluru (Bangalore), building custom software, ERP,
-            school management systems, AI solutions and business websites.
-          </p>
+/** "forward", in 3D: its depth turns away from the pointer (hero-type.js). */
+function Depth({ children }) {
+  return (
+    <span className="ht-depth" data-depth>
+      {/* The depth is drawn from data-text by CSS, so the word is in the page once. */}
+      <span className="ht-depth-in" data-text={children}>
+        <span className="ht-depth-face">{children}</span>
+      </span>
+    </span>
+  )
+}
 
-          <div
-            style={delay(5)}
-            className="hero-in mt-9 sm:mt-10 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4"
-          >
-            <Magnetic className="w-full sm:w-auto">
-              <a
-                href="#contact"
-                className="btn-shine group w-full inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-red text-plainwhite font-medium shadow-glow hover:bg-red-soft transition-colors"
-              >
-                Start your project
-                <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
-              </a>
-            </Magnetic>
-            <Magnetic className="w-full sm:w-auto">
-              <a
-                href="#services"
-                className="w-full inline-flex items-center justify-center px-7 py-3.5 rounded-xl border border-line bg-white/90 text-white/90 font-medium hover:border-red/50 hover:text-white hover:shadow-card transition-all"
-              >
-                Explore services
-              </a>
-            </Magnetic>
-          </div>
+/** Opening screen: the headline is the show, then the quickest way to start. */
+export default function Hero() {
+  return (
+    <section id="top" data-tone="dark" className="relative flex min-h-svh flex-col overflow-hidden bg-night text-center">
+      <div aria-hidden="true" className="glow -right-[14rem] top-[6%] md:-right-[10rem]" />
+      <div aria-hidden="true" className="glow -bottom-[20rem] -left-[14rem] [animation-delay:-9s]" />
 
-          <div
-            style={delay(6)}
-            className="hero-in mt-11 sm:mt-14 flex flex-wrap items-center gap-x-6 gap-y-4 sm:gap-x-8 text-sm text-mist"
-          >
-            <div>
-              <CountUp end={PROJECTS.length} className="font-display text-2xl text-white font-semibold" />
-              <div>featured projects</div>
-            </div>
-            <div className="h-8 w-px bg-line" />
-            <div>
-              <div className="font-display text-2xl text-white font-semibold">AI</div>
-              <div>tile visualizer</div>
-            </div>
-            <div className="h-8 w-px bg-line" />
-            <div>
-              <div className="font-display text-2xl text-white font-semibold">Web + ERP</div>
-              <div>websites &amp; software</div>
-            </div>
-          </div>
+      <div className="shell relative flex flex-1 flex-col items-center justify-center pb-16 pt-32 md:pb-20">
+        <p className="hero-rise kicker" style={{ '--i': 0 }}>
+          Websites, software and AI, built in Devanahalli, Bengaluru
+        </p>
+        {/* Word by word: each rises in turn, and the three special words play
+            their effect as they land (timings in index.css, .rw and .ht-*). */}
+        <h1 className="hero-type mt-6 text-display">
+          <span className="md:block">
+            <W n={0}>Engineering</W>{' '}
+            <W n={1}>
+              <Selected>digital</Selected>
+            </W>
+          </span>{' '}
+          <span className="md:block">
+            <Pixels>experiences</Pixels> <W n={3}>that</W> <W n={4}>move</W>
+          </span>{' '}
+          <span className="md:block">
+            <W n={5}>businesses</W> <Depth>forward</Depth>
+          </span>
+        </h1>
+        <p className="hero-rise mt-7 max-w-[38rem] text-lead text-muted" style={{ '--i': 2 }}>
+          We design and develop exceptional websites, custom software and intelligent digital solutions that help
+          businesses operate smarter, grow faster and stand apart.
+        </p>
+        <div className="hero-rise mt-9 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row" style={{ '--i': 3 }}>
+          <a href="#contact" className="btn btn-primary">
+            Start a Project
+            <ArrowRight size={18} aria-hidden="true" />
+          </a>
+          <a href="#services" className="btn btn-quiet">
+            Explore Our Capabilities
+          </a>
         </div>
 
-        <div style={delay(3)} className="hero-in relative flex items-center justify-center">
-          <div className="relative w-full flex items-center justify-center">
-            <div className="absolute w-[300px] sm:w-[460px] h-[300px] sm:h-[460px] bg-radial-glow rounded-full" />
-            <SwanMark
-              className="absolute -z-0 inset-0 m-auto w-40 h-64 opacity-20 pointer-events-none"
-              strokeWidth={3}
-            />
+        <nav aria-label="What do you need?" className="hero-rise mt-10 w-full" style={{ '--i': 4 }}>
+          <p className="text-[0.9375rem] font-medium text-muted">What do you need?</p>
+          <ul className="mx-auto mt-3 flex max-w-[60rem] flex-wrap justify-center gap-2">
+            {NEEDS.map(({ label, service, Icon }) => (
+              <li key={service}>
+                <a href="#contact" data-hero-need={service} className="need-chip">
+                  <Icon size={17} aria-hidden="true" className="text-red" />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
 
-            {/* rotating brand badge */}
-            <div style={delay(8)} className="hero-pop absolute -top-14 -left-2 sm:-left-8 z-20 hidden sm:block">
-              <div className="relative h-28 w-28 rounded-full bg-white/95 border border-line shadow-card">
-                <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                  <defs>
-                    <path id="badge-circle" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0" />
-                  </defs>
-                  <text className="fill-fg" style={{ fontSize: 6.2, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }}>
-                    <textPath href="#badge-circle" textLength="230" lengthAdjust="spacing">{BADGE_TEXT}</textPath>
-                  </text>
-                </svg>
-                <img src="/swan-mark.webp" alt="" className="absolute inset-0 m-auto h-10 w-auto" />
-              </div>
-            </div>
-
-            <Tilt className="relative z-10 w-full max-w-md" max={9}>
-              <BrowserMockup />
-            </Tilt>
-          </div>
+        <div className="hero-rise mt-12 w-full" style={{ '--i': 5 }}>
+          <p className="text-[0.9375rem] font-medium text-muted">Trusted by growing businesses</p>
+          <ul className="mx-auto mt-4 flex max-w-[52rem] flex-wrap items-center justify-center gap-x-8 gap-y-2 sm:gap-x-12">
+            {PROJECTS.map((p) => (
+              <li key={p.title} className="text-[1.0625rem] font-bold tracking-[-0.01em] text-ink/80 sm:text-xl">
+                {p.title.replace(' Dance Club', '').replace(' Family Restaurant', '')}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
-
     </section>
   )
 }

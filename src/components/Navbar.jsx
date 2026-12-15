@@ -1,196 +1,162 @@
-import { useRef, useState } from 'react'
-import { motion, AnimatePresence, useScroll, useMotionValueEvent } from '../lib/motion'
-import { Menu, X, Phone, ArrowUpRight } from 'lucide-react'
-import useScrollSpy from '../hooks/useScrollSpy'
-import Magnetic from './Magnetic'
+import { useEffect, useRef, useState } from 'react'
+import { Menu, X } from 'lucide-react'
+import { COMPANY, whatsappHref } from '../data/company'
 
 const LINKS = [
-  { label: 'Services', href: '#services' },
-  { label: 'Work', href: '#work' },
-  { label: 'Planner', href: '#planner' },
-  { label: 'Team', href: '#team' },
-  { label: 'Internships', href: '#internships' },
-  { label: 'Why Us', href: '#why-us' },
-  { label: 'Process', href: '#process' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', id: 'top' },
+  { label: 'About', id: 'about' },
+  { label: 'Services', id: 'services' },
+  { label: 'Our Work', id: 'work' },
+  { label: 'Our Process', id: 'process' },
+  { label: 'Contact', id: 'contact' },
 ]
-
-const SECTION_IDS = ['services', 'work', 'planner', 'team', 'internships', 'why-us', 'process', 'contact']
-const EASE = [0.22, 1, 0.36, 1]
+const ALL_IDS = LINKS.map((l) => l.id)
 
 /**
- * `localIds` lists the sections present on the current page. Links to any
- * other section point back to the home page (/#id). Defaults to all, so the
- * home page keeps plain #id links (and Lenis smooth scrolling).
- * `spyIds` lists every section on the page for the active-link highlight
- * (must be a stable array); sections without a nav link highlight nothing.
+ * `localIds`: sections that exist on this page. Other links go to the home
+ * page. The bar takes its colours from the `data-tone` of the section beneath
+ * it and stays transparent until the page is scrolled. A red line under
+ * it shows how far the page has been read.
  */
-export default function Navbar({ localIds = SECTION_IDS, spyIds = SECTION_IDS }) {
-  const resolve = (href) => (localIds.includes(href.slice(1)) ? href : `/${href}`)
+export default function Navbar({ localIds = ALL_IDS }) {
   const [scrolled, setScrolled] = useState(false)
-  const [hidden, setHidden] = useState(false)
-  const [open, setOpen] = useState(false)
-  const [hovered, setHovered] = useState(null)
-  const lastY = useRef(0)
-  const active = useScrollSpy(spyIds)
+  const [tone, setTone] = useState('dark')
+  const [active, setActive] = useState(localIds === ALL_IDS ? 'top' : '')
+  const menu = useRef(null)
 
-  // framer reads scroll once per frame, before any writes — a raw
-  // window.scrollY read in a scroll listener forced a style recalc each event
-  const { scrollY } = useScroll()
-  useMotionValueEvent(scrollY, 'change', (y) => {
-    setScrolled(y > 24)
-    // tuck the bar away while reading downwards, bring it back on scroll up
-    if (Math.abs(y - lastY.current) > 6) {
-      setHidden(y > lastY.current && y > 480)
-      lastY.current = y
-    }
-  })
+  const hrefFor = (id) => {
+    if (id === 'top' && !localIds.includes('services')) return '/'
+    return localIds.includes(id) ? `#${id}` : `/#${id}`
+  }
 
-  const pill = hovered ?? `#${active}`
+  useEffect(() => {
+    const sections = [...document.querySelectorAll('[data-tone][id]')]
+    // One thin line behind the bar decides its colours, one mid-screen line
+    // decides the active link.
+    const toneWatch = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setTone(e.target.dataset.tone)),
+      { rootMargin: '-36px 0px -100% 0px' },
+    )
+    const activeWatch = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.dataset.nav || e.target.id)),
+      { rootMargin: '-45% 0px -55% 0px' },
+    )
+    sections.forEach((el) => {
+      toneWatch.observe(el)
+      activeWatch.observe(el)
+    })
+    const sentinel = document.getElementById('scroll-sentinel')
+    const scrollWatch = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting))
+    if (sentinel) scrollWatch.observe(sentinel)
+    return () => [toneWatch, activeWatch, scrollWatch].forEach((o) => o.disconnect())
+  }, [])
+
+  const closeMenu = () => menu.current?.close()
+  const surface = !scrolled
+    ? 'border-transparent'
+    : tone === 'dark'
+      ? 'border-line/10 bg-night/75 backdrop-blur-xl'
+      : 'border-line/10 bg-paper/85 backdrop-blur-xl'
 
   return (
-    <motion.header
-      initial={{ y: -90, opacity: 0 }}
-      animate={{ y: hidden && !open ? -110 : 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: EASE }}
-      className="fixed top-0 inset-x-0 z-50 px-3 sm:px-5 pt-3"
-    >
-      <div
-        className={`mx-auto max-w-7xl flex items-center justify-between h-14 sm:h-16 pl-4 pr-2 sm:pl-5 rounded-2xl border transition-all duration-500 ${
-          scrolled || open
-            ? 'bg-white/[0.97] border-line shadow-card'
-            : 'bg-white/0 border-transparent'
-        }`}
+    <>
+      <span id="scroll-sentinel" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-6 w-px" />
+      <header
+        data-tone={tone}
+        className={`fixed inset-x-0 top-0 z-50 border-b text-ink transition-[background-color,border-color,color] duration-500 ${surface}`}
       >
-        <a href="#top" className="flex items-center gap-2.5 group" onClick={() => setOpen(false)}>
-          <img
-            src="/swan-mark.webp"
-            alt="Swan Digital Solutions"
-            className="h-8 sm:h-9 w-auto"
-          />
-          <span className="font-display font-semibold text-base sm:text-lg tracking-tight">
-            SWAN <span className="text-red">DIGITAL</span>
-          </span>
-        </a>
+        <span aria-hidden="true" className="progress absolute inset-x-0 -bottom-px h-[2px] bg-red" />
+        <div className="shell flex h-[4.25rem] items-center justify-between gap-3 sm:gap-6">
+          <Brand href={localIds.includes('services') ? '#top' : '/'} />
 
-        <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1" onMouseLeave={() => setHovered(null)}>
-          {LINKS.map((link) => {
-            const isActive = `#${active}` === link.href
-            return (
-              <a
-                key={link.href}
-                href={resolve(link.href)}
-                onMouseEnter={() => setHovered(link.href)}
-                aria-current={isActive ? 'true' : undefined}
-                className={`relative px-3 xl:px-4 py-2 text-sm rounded-full transition-colors duration-300 ${
-                  isActive ? 'text-white font-medium' : 'text-mist hover:text-white'
-                }`}
-              >
-                {pill === link.href && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className={`absolute inset-0 rounded-full ${isActive && !hovered ? 'bg-red/10' : 'bg-surface2'}`}
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <span className="relative">{link.label}</span>
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-dot"
-                    className="absolute left-1/2 -bottom-0.5 h-1 w-1 -ml-0.5 rounded-full bg-red"
-                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                  />
-                )}
-              </a>
-            )
-          })}
-        </nav>
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-7 xl:gap-9">
+              {LINKS.map((l) => {
+                const on = active === l.id
+                return (
+                  <li key={l.id}>
+                    <a
+                      href={hrefFor(l.id)}
+                      aria-current={on ? 'true' : undefined}
+                      className="group relative inline-flex min-h-[2.75rem] items-center text-[0.9375rem] font-medium"
+                    >
+                      {l.label}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 bottom-2 h-px origin-left bg-current transition-transform duration-500 ease-glide ${
+                          on ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                        }`}
+                      />
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
 
-        <div className="hidden lg:flex items-center gap-3 xl:gap-4">
-          <a href="tel:+918310579306" className="hidden xl:flex items-center gap-2 text-sm text-mist hover:text-white transition-colors">
-            <Phone size={15} className="text-red" />
-            +91 83105 79306
-          </a>
-          <Magnetic strength={0.3}>
-            <a
-              href="#contact"
-              className="btn-shine group inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-red text-plainwhite text-sm font-medium hover:bg-red-soft transition-colors shadow-glow"
-            >
-              Get a Quote
-              <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <div className="flex items-center gap-1 sm:gap-2">
+            <a href={hrefFor('contact')} className="btn btn-light !min-h-[2.75rem] whitespace-nowrap !px-4 text-[0.9375rem] sm:!px-5">
+              Start a project
             </a>
-          </Magnetic>
+            <button
+              type="button"
+              onClick={() => menu.current?.showModal()}
+              aria-label="Open menu"
+              aria-haspopup="dialog"
+              className="-mr-2 inline-flex h-11 w-11 items-center justify-center lg:hidden"
+            >
+              <Menu size={24} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
         </div>
+      </header>
 
-        <button
-          className="lg:hidden text-white h-10 w-10 inline-flex items-center justify-center rounded-xl hover:bg-surface2 transition-colors"
-          onClick={() => setOpen((o) => !o)}
-          aria-label="Toggle menu"
-          aria-expanded={open}
-        >
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={open ? 'x' : 'm'}
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="inline-flex"
-            >
-              {open ? <X size={24} /> : <Menu size={24} />}
-            </motion.span>
-          </AnimatePresence>
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -12, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.98 }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="lg:hidden mx-auto mt-2 max-w-7xl rounded-2xl border border-line bg-white/[0.98] shadow-lift overflow-hidden"
-          >
-            <motion.div
-              className="px-5 py-4 flex flex-col"
-              initial="hidden"
-              animate="show"
-              variants={{ show: { transition: { staggerChildren: 0.045, delayChildren: 0.05 } } }}
-            >
-              {LINKS.map((link) => (
-                <motion.a
-                  key={link.href}
-                  href={resolve(link.href)}
-                  onClick={() => setOpen(false)}
-                  variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0 } }}
-                  className={`flex items-center justify-between py-3 border-b border-line/70 font-display text-lg ${
-                    `#${active}` === link.href ? 'text-red' : 'text-white'
-                  }`}
-                >
-                  {link.label}
-                  <ArrowUpRight size={16} className="text-mist" />
-                </motion.a>
+      <dialog
+        ref={menu}
+        data-tone="dark"
+        aria-label="Menu"
+        className="menu m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-night text-ink"
+      >
+        <div className="shell flex min-h-full flex-col pb-8">
+          <div className="flex h-[4.25rem] shrink-0 items-center justify-between">
+            <Brand href={localIds.includes('services') ? '#top' : '/'} onClick={closeMenu} />
+            <button type="button" onClick={closeMenu} aria-label="Close menu" className="-mr-2 inline-flex h-11 w-11 items-center justify-center">
+              <X size={26} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Mobile" className="my-auto py-6">
+            <ul>
+              {LINKS.map((l) => (
+                <li key={l.id} className="border-b border-line/15">
+                  <a href={hrefFor(l.id)} onClick={closeMenu} className="block py-3.5 text-heading font-medium [font-stretch:112%]">
+                    {l.label}
+                  </a>
+                </li>
               ))}
-              <motion.a
-                href="tel:+918310579306"
-                variants={{ hidden: { opacity: 0, x: -14 }, show: { opacity: 1, x: 0 } }}
-                className="mt-4 flex items-center gap-2 text-sm text-mist"
-              >
-                <Phone size={15} className="text-red" /> +91 83105 79306
-              </motion.a>
-              <motion.a
-                href="#contact"
-                onClick={() => setOpen(false)}
-                variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0 } }}
-                className="mt-4 px-5 py-3 rounded-xl bg-red text-plainwhite text-sm font-medium text-center shadow-glow"
-              >
-                Get a Quote
-              </motion.a>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+            </ul>
+          </nav>
+          <div className="grid gap-1 text-muted">
+            <a href={COMPANY.phoneHref} className="inline-flex min-h-[2.75rem] items-center">{COMPANY.phone}</a>
+            <a href={COMPANY.emailHref} className="inline-flex min-h-[2.75rem] items-center">{COMPANY.email}</a>
+            <a href={whatsappHref()} target="_blank" rel="noreferrer" className="inline-flex min-h-[2.75rem] items-center">
+              Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </dialog>
+    </>
+  )
+}
+
+export function Brand({ href = '/', ...rest }) {
+  return (
+    <a href={href} {...rest} className="flex min-h-[2.75rem] items-center gap-3">
+      <img src="/swan-mark.webp" alt="" width="185" height="323" className="h-11 w-auto" />
+      <span className="leading-none">
+        <span className="block text-[1.1875rem] font-[620] tracking-[0.06em] [font-stretch:112%]">SWAN </span>
+        <span className="mt-1 block whitespace-nowrap text-[0.6875rem] font-medium tracking-[0.02em]">Digital Solutions</span>
+        <span className="sr-only">, home</span>
+      </span>
+    </a>
   )
 }

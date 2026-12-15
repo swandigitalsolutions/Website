@@ -83,7 +83,7 @@ function serviceHead(s) {
     <meta property="og:image" content="${SITE}/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Swan Digital Solutions — Your Partner in Digital Growth" />
+    <meta property="og:image:alt" content="Swan Digital Solutions: engineering digital experiences that move businesses forward, in white and grey type on black with a soft red glow" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(s.title)}" />
     <meta name="twitter:description" content="${esc(s.description)}" />
@@ -148,7 +148,7 @@ function legalHead(page) {
     <meta property="og:image" content="${SITE}/og-image.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Swan Digital Solutions — Your Partner in Digital Growth" />
+    <meta property="og:image:alt" content="Swan Digital Solutions: engineering digital experiences that move businesses forward, in white and grey type on black with a soft red glow" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(page.seoTitle)}" />
     <meta name="twitter:description" content="${esc(page.description)}" />

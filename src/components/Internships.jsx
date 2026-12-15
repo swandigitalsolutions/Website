@@ -1,25 +1,20 @@
 import { useState } from 'react'
-import { motion, AnimatePresence } from '../lib/motion'
-import { ArrowRight, GraduationCap, Building2, Phone } from 'lucide-react'
-import SplitText from './SplitText'
-import SectionEyebrow from './SectionEyebrow'
-import Magnetic from './Magnetic'
-import CountUp from './CountUp'
-import InternshipReel from './InternshipReel'
+import { ArrowRight, Plus } from 'lucide-react'
+import { COMPANY } from '../data/company'
 import {
-  DIFFERENTIATORS, DOMAINS, COMPANY_BENEFITS,
-  RESPONSIBILITIES, CREDENTIALS, PILOT_STEPS, AUDIENCES,
+  AUDIENCES, COMPANY_BENEFITS, CREDENTIALS, DIFFERENTIATORS, DOMAINS, JOURNEY, PILOT_STEPS, RESPONSIBILITIES,
 } from '../data/internship'
 
-const EASE = [0.22, 1, 0.36, 1]
-
-function sendBrief(brief) {
+// Hands the enquiry to the contact form, which may not be running yet: the
+// event reaches it if it is, sessionStorage if it starts later.
+function sendBrief(message) {
+  const brief = { service: 'Internship programme', message }
   try {
-    sessionStorage.setItem('sds_planner_brief', brief)
+    sessionStorage.setItem('sds_enquiry_brief', JSON.stringify(brief))
   } catch {
-    /* the custom event below still fills the form while the page is open */
+    // Storage can be blocked; the event below still works.
   }
-  window.dispatchEvent(new CustomEvent('sds:outline-ready', { detail: brief }))
+  window.dispatchEvent(new CustomEvent('sds:enquiry-brief', { detail: brief }))
 }
 
 export default function Internships() {
@@ -27,226 +22,161 @@ export default function Internships() {
   const a = AUDIENCES[audience]
 
   return (
-    <section id="internships" className="sheet sheet-alt overflow-hidden py-16 sm:py-20 md:py-24">
-      <div className="absolute inset-0 noise-grid opacity-40 pointer-events-none [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-      <div className="relative mx-auto max-w-7xl px-5 sm:px-6 md:px-10">
+    <section id="internships" data-tone="dark" className="panel band">
+      <div className="shell">
+        <p className="text-lead text-muted">Swan Industry Internship Programme, our industry-academia initiative</p>
 
-        {/* ---------------------------------------------------------- intro */}
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-14">
-          <div>
-            <SectionEyebrow icon={GraduationCap}>
-              New initiative &middot; Industry-Academia Partnership
-            </SectionEyebrow>
-
-            <div
-              role="group"
-              aria-label="View this programme for"
-              className="mb-6 inline-flex rounded-full border border-line bg-surface p-1 shadow-card"
-            >
-              {Object.entries(AUDIENCES).map(([key, v]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setAudience(key)}
-                  aria-pressed={audience === key}
-                  className={`relative rounded-full px-4 py-2 text-xs font-medium transition-colors duration-300 sm:text-sm ${
-                    audience === key ? 'text-plainwhite' : 'text-mist hover:text-white'
-                  }`}
-                >
-                  {audience === key && (
-                    <motion.span
-                      layoutId="audience-pill"
-                      className="absolute inset-0 rounded-full bg-fg shadow-card"
-                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative inline-flex items-center gap-1.5">
-                    {key === 'student' ? <GraduationCap size={14} /> : <Building2 size={14} />}
+        <div data-in className="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-6">
+            <div role="group" aria-label="Show the programme for" className="flex gap-8 border-b border-line/25">
+              {Object.entries(AUDIENCES).map(([key, v]) => {
+                const on = key === audience
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setAudience(key)}
+                    className={`relative -mb-px min-h-[3rem] text-subhead font-medium transition-colors duration-300 ${on ? '' : 'text-muted hover:text-ink'}`}
+                  >
                     {v.label}
-                  </span>
-                </button>
-              ))}
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={audience}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.4, ease: EASE }}
-              >
-                <SplitText
-                  as="h2"
-                  onMount
-                  className="font-display text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl md:text-5xl"
-                  segments={a.headline}
-                />
-                <p className="mt-5 max-w-xl text-sm leading-relaxed text-mist sm:text-base">
-                  {a.sub}
-                </p>
-
-                <div className="mt-7 flex flex-wrap items-center gap-4 sm:mt-8">
-                  <Magnetic strength={0.3}>
-                    <a
-                      href="#contact"
-                      onClick={() => sendBrief(a.brief)}
-                      className="btn-shine group inline-flex items-center gap-2 rounded-xl bg-red px-6 py-3.5 text-sm font-medium text-plainwhite shadow-glow transition-colors hover:bg-red-soft"
-                    >
-                      {a.cta}
-                      <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                    </a>
-                  </Magnetic>
-                  <div className="leading-tight">
-                    <CountUp
-                      end={Number(a.stat.value)}
-                      suffix={a.stat.suffix}
-                      className="font-display text-2xl font-semibold text-white"
+                    <span
+                      aria-hidden="true"
+                      className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-current transition-transform duration-500 ease-glide ${on ? 'scale-x-100' : 'scale-x-0'}`}
                     />
-                    <div className="text-xs text-mist">{a.stat.label}</div>
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+                  </button>
+                )
+              })}
+            </div>
+            <div aria-live="polite">
+              <h2 className="mt-9 text-heading lg:text-[clamp(2.25rem,3.3vw,3.25rem)] lg:leading-[1.08]">{a.headline}</h2>
+              <p className="mt-5 max-w-[36rem] text-lead text-muted">{a.sub}</p>
+            </div>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
+              <a href="#contact" onClick={() => sendBrief(a.brief)} className="btn btn-light">
+                {a.cta}
+                <ArrowRight size={18} aria-hidden="true" />
+              </a>
+              <a href={COMPANY.phoneHref} className="link whitespace-nowrap !font-medium">
+                <span>Call {COMPANY.phone}</span>
+              </a>
+            </div>
           </div>
 
-          <InternshipReel />
+          <div className="lg:col-span-5 lg:col-start-8">
+            {audience === 'student' ? (
+              <>
+                <h3 className="text-subhead font-[560]">From registration to a role</h3>
+                <ol className="mt-5">
+                  {JOURNEY.map((s, i) => (
+                    <li key={s.title} className="grid grid-cols-[2.5rem_1fr] border-t border-line/20 py-3.5">
+                      <span className="text-muted tabular-nums">{i + 1}</span>
+                      <p>
+                        <span className="font-medium">{s.title}</span>
+                        <span className="block text-[0.9375rem] text-muted">{s.desc}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <>
+                <h3 className="text-subhead font-[560]">What your company gains</h3>
+                <ul className="mt-5">
+                  {COMPANY_BENEFITS.map((b) => (
+                    <li key={b.title} className="border-t border-line/20 py-3.5">
+                      <span className="font-medium">{b.title}</span>
+                      <span className="block text-[0.9375rem] text-muted">{b.desc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
         </div>
 
-        {/* ------------------------------------------ what makes it different */}
-        <ul className="mt-14 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-line bg-line shadow-card sm:mt-16 sm:grid-cols-2 lg:grid-cols-4">
+        <ul data-stagger className="mt-16 grid gap-x-10 gap-y-8 border-t border-line/25 pt-10 sm:grid-cols-2 lg:grid-cols-4">
           {DIFFERENTIATORS.map((d) => (
-            <li key={d.title} className="flex items-start gap-3.5 bg-surface p-5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red/10 text-red">
-                <d.icon size={18} />
-              </span>
-              <div className="min-w-0">
-                <h3 className="font-display text-[0.95rem] font-semibold leading-snug">{d.title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-mist">{d.desc}</p>
-                {d.footnote && <p className="mt-1.5 text-[10px] leading-relaxed text-mist">{d.footnote}</p>}
-              </div>
+            <li key={d.title}>
+              <h3 className="font-[560]">{d.title}</h3>
+              <p className="mt-2 text-[0.9375rem] text-muted">{d.desc}</p>
+              {d.footnote && <p className="mt-2 text-[0.875rem] text-muted">{d.footnote}</p>}
             </li>
           ))}
         </ul>
 
-        {/* ------------------------------------ where interns work + benefits */}
-        <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
-            <p className="eyebrow text-red">Where interns work</p>
-            <p className="mt-1 text-sm text-mist">Matched to each student&rsquo;s branch and skills.</p>
-            <ul className="mt-4 divide-y divide-line border-t border-line">
+        <div className="mt-12 border-b border-line/25">
+          <Disclosure title="Where interns work">
+            <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
               {DOMAINS.map((d) => (
-                <li key={d.title} className="flex items-start gap-3 py-3">
-                  <d.icon size={17} className="mt-0.5 shrink-0 text-red" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-fg">{d.title}</p>
-                    <p className="text-xs leading-relaxed text-mist">{d.desc}</p>
-                  </div>
+                <li key={d.title}>
+                  <p className="font-medium">{d.title}</p>
+                  <p className="mt-1 text-[0.9375rem] text-muted">{d.desc}</p>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11px] text-mist">Indicative, subject to partner availability.</p>
-          </div>
-
-          <div className="flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6">
-            <p className="eyebrow text-red">How your company benefits</p>
-            <p className="mt-1 text-sm text-mist">Real work done, with none of the hiring overhead.</p>
-            <ul className="mt-4 grid grid-cols-1 gap-x-5 gap-y-3.5 border-t border-line pt-4 sm:grid-cols-2">
-              {COMPANY_BENEFITS.map((b) => (
-                <li key={b.title} className="flex items-start gap-2.5">
-                  <b.icon size={16} className="mt-0.5 shrink-0 text-red" aria-hidden="true" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium leading-snug text-fg">{b.title}</p>
-                    <p className="text-xs leading-relaxed text-mist">{b.desc}</p>
-                  </div>
+            <p className="mt-6 text-[0.9375rem] text-muted">
+              Matched to each student’s branch and skills. Indicative, subject to partner availability.
+            </p>
+          </Disclosure>
+          <Disclosure title="Who does what">
+            <div className="grid gap-8 sm:grid-cols-2">
+              {Object.values(RESPONSIBILITIES).map((g) => (
+                <div key={g.label}>
+                  <p className="font-medium">{g.label}</p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-[0.9375rem] text-muted">
+                    {g.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Disclosure>
+          <Disclosure title="Start with a small pilot: one intern and one real task">
+            <ol className="grid gap-6 sm:grid-cols-3">
+              {PILOT_STEPS.map((s) => (
+                <li key={s.title}>
+                  <p className="font-medium">{s.title}</p>
+                  <p className="text-[0.9375rem] text-muted">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+            <a
+              href="#contact"
+              onClick={() => sendBrief('Internship pilot enquiry\nWe would like to start a small pilot with one intern and one real task.')}
+              className="link mt-5"
+            >
+              <span>Start a pilot</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </a>
+          </Disclosure>
+          <Disclosure title="Registration and certificates">
+            <ul className="grid gap-x-10 gap-y-6 lg:grid-cols-3">
+              {CREDENTIALS.map((c) => (
+                <li key={c.title}>
+                  <p className="font-medium">
+                    {c.title} <span className="font-normal text-muted">({c.status.toLowerCase()})</span>
+                  </p>
+                  <p className="mt-1 text-[0.9375rem] text-muted">{c.desc}</p>
                 </li>
               ))}
             </ul>
-
-            <details className="group mt-auto border-t border-line pt-1 [&_summary::-webkit-details-marker]:hidden">
-              <summary className="mt-3 flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm font-medium text-fg">
-                How we work together &mdash; who does what
-                <ArrowRight size={15} className="shrink-0 text-red transition-transform duration-200 group-open:rotate-90" aria-hidden="true" />
-              </summary>
-              <div className="grid grid-cols-1 gap-5 pb-1 pt-2 sm:grid-cols-2">
-                {Object.values(RESPONSIBILITIES).map((group) => (
-                  <div key={group.label}>
-                    <p className="eyebrow mb-2 text-[10px] text-red">{group.label}</p>
-                    <ul className="space-y-1.5">
-                      {group.items.map((item) => (
-                        <li key={item} className="flex items-start gap-2 text-xs leading-relaxed text-mist">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-red" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            </details>
-          </div>
-        </div>
-
-        {/* -------------------------------------------------------------- CTA */}
-        <div
-          className="on-night relative isolate mt-5 overflow-hidden rounded-[1.75rem] bg-night px-6 py-10 shadow-lift sm:rounded-[2rem] sm:px-10 sm:py-12"
-        >
-          <div className="pointer-events-none absolute inset-0 noise-grid opacity-40 [mask-image:radial-gradient(ellipse_at_center,black,transparent_75%)]" />
-          <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-            <div>
-              <h3 className="font-display text-2xl font-semibold leading-tight text-plainwhite sm:text-3xl md:text-4xl">
-                Let&rsquo;s start with one intern and one real task.
-              </h3>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-mist sm:text-base">
-                A small pilot, run well, is the best way to see the value. We handle the paperwork, the stipend and the follow-up.
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-2" aria-label="Credentials">
-                {CREDENTIALS.map((c) => (
-                  <li
-                    key={c.title}
-                    title={c.desc}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-plainwhite"
-                  >
-                    <c.icon size={13} className="text-red-soft" aria-hidden="true" />
-                    {c.title}
-                    <span className="text-mist">· {c.status}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-7 flex flex-wrap gap-6 sm:gap-8">
-                {PILOT_STEPS.map((s) => (
-                  <div key={s.n} className="flex items-start gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-plainwhite">
-                      <s.icon size={16} />
-                    </span>
-                    <div>
-                      <div className="font-display text-sm font-semibold text-plainwhite">{s.title}</div>
-                      <div className="text-xs text-mist">{s.desc}</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col items-start gap-4 lg:items-end">
-              <Magnetic strength={0.3}>
-                <a
-                  href="#contact"
-                  onClick={() => sendBrief('Internship pilot enquiry\nWe would like to start a small pilot — one intern, one real task.')}
-                  className="btn-shine group inline-flex items-center gap-2 rounded-xl bg-red px-7 py-3.5 text-sm font-medium text-plainwhite shadow-glow transition-colors hover:bg-red-soft"
-                >
-                  Start a pilot
-                  <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
-                </a>
-              </Magnetic>
-              <a href="tel:+918310579306" className="inline-flex items-center gap-2 text-sm text-mist transition-colors hover:text-plainwhite">
-                <Phone size={14} className="text-red" />
-                Karna, Founder &amp; Managing Director &middot; +91 83105 79306
-              </a>
-            </div>
-          </div>
+          </Disclosure>
         </div>
       </div>
     </section>
+  )
+}
+
+function Disclosure({ title, children }) {
+  return (
+    <details className="group border-t border-line/25">
+      <summary className="flex min-h-[4rem] cursor-pointer list-none items-center justify-between gap-6 py-3 font-[560] [&::-webkit-details-marker]:hidden">
+        {title}
+        <Plus size={20} aria-hidden="true" className="shrink-0 transition-transform duration-500 ease-glide group-open:rotate-45" />
+      </summary>
+      <div className="pb-8 pt-2">{children}</div>
+    </details>
   )
 }

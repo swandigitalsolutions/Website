@@ -1,38 +1,32 @@
 /** @type {import('tailwindcss').Config} */
+const token = (name) => `rgb(var(--${name}) / <alpha-value>)`
+
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
-  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        ink: 'rgb(var(--ink) / <alpha-value>)',
-        surface: 'rgb(var(--surface) / <alpha-value>)',
-        surface2: 'rgb(var(--surface2) / <alpha-value>)',
-        line: 'rgb(var(--line) / <alpha-value>)',
-        mist: 'rgb(var(--mist) / <alpha-value>)',
-        fg: 'rgb(var(--fg) / <alpha-value>)',
-        night: 'rgb(var(--night) / <alpha-value>)',
-        night2: 'rgb(var(--night2) / <alpha-value>)',
-        red: {
-          DEFAULT: 'rgb(var(--red) / <alpha-value>)',
-          soft: 'rgb(var(--red-soft) / <alpha-value>)',
-          deep: 'rgb(var(--red-deep) / <alpha-value>)',
-        },
+        // surfaces
+        night: token('night'),
+        coal: token('coal'),
+        ash: token('ash'),
+        paper: token('paper'),
+        // text and lines: these flip inside [data-tone="dark"]
+        ink: token('ink'),
+        muted: token('muted'),
+        faint: token('faint'),
+        line: token('line'),
+        red: { DEFAULT: token('red'), deep: token('red-deep') },
       },
-      fontFamily: {
-        display: ['"Space Grotesk Variable"', '"Space Grotesk"', 'system-ui', 'sans-serif'],
-        body: ['"Inter Variable"', '"Inter"', 'system-ui', 'sans-serif'],
-        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', '"Liberation Mono"', 'monospace'],
+      fontFamily: { sans: ['"Swan Sans"', '"Swan Sans Fallback"', 'system-ui', 'sans-serif'] },
+      fontSize: {
+        display: ['clamp(2.5rem, 0.9rem + 4.6vw, 6rem)', { lineHeight: '1', letterSpacing: '-0.04em' }],
+        title: ['clamp(2.125rem, 1.3rem + 2.8vw, 4rem)', { lineHeight: '1.05', letterSpacing: '-0.035em' }],
+        heading: ['clamp(1.625rem, 1.2rem + 1.6vw, 2.75rem)', { lineHeight: '1.1', letterSpacing: '-0.025em' }],
+        subhead: ['clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem)', { lineHeight: '1.3', letterSpacing: '-0.012em' }],
+        lead: ['clamp(1.0625rem, 1rem + 0.3vw, 1.25rem)', { lineHeight: '1.55' }],
       },
-      backgroundImage: {
-        'red-gradient': 'linear-gradient(135deg, #FF4B54 0%, #E9202A 45%, #8C0F16 100%)',
-        'radial-glow': 'radial-gradient(circle at center, rgb(var(--red) / 0.25) 0%, rgb(var(--red) / 0) 70%)',
-      },
-      boxShadow: {
-        glow: '0 12px 32px -10px rgb(var(--red) / 0.55)',
-        card: '0 1px 2px rgba(16, 24, 40, 0.04), 0 18px 48px -18px rgba(16, 24, 40, 0.18)',
-        lift: '0 2px 4px rgba(16, 24, 40, 0.04), 0 30px 70px -24px rgba(16, 24, 40, 0.28)',
-      },
+      transitionTimingFunction: { glide: 'cubic-bezier(0.22, 1, 0.36, 1)' },
     },
   },
   plugins: [],

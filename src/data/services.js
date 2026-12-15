@@ -16,22 +16,23 @@ import { SERVICE_LIST } from './service-list.js'
 const CONTENT = [
   {
     slug: 'website-development',
-    icon: 'globe',
+    art: 'web',
     title: 'Website Development Company in Bangalore | Swan Digital Solutions',
     description:
       'Website development company in Devanahalli, Bengaluru. Swan Digital Solutions designs and builds fast, modern business websites that turn visitors into customers.',
-    h1: ['Website development company', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'Website development company in Bengaluru',
     intro:
       'Swan Digital Solutions designs and builds fast, modern websites that represent your brand and turn visitors into customers. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore), and with clients further away remotely.',
-    featuresHeading: ['Websites built around', { text: 'your business.', className: 'text-gradient' }],
+    featuresHeading: 'Websites built around your business',
     features: [
       { title: 'Business websites', desc: 'Fast, modern websites built to represent your brand and convert visitors into customers.' },
+      { title: 'E-commerce websites', desc: 'Online stores that present your products clearly and make ordering simple.' },
       { title: 'Hotel & restaurant websites', desc: 'Booking-ready sites with menus, galleries and reservations built for hospitality.' },
       { title: 'On-brand design', desc: 'A premium, on-brand interface, reviewed with you until it feels exactly right.' },
       { title: 'Clean, fast code', desc: 'Built on modern frameworks and best practice, so pages stay quick and secure.' },
       { title: 'Maintenance after launch', desc: 'Ongoing updates, security patches and performance monitoring, handled for you.' },
     ],
-    related: ['KMG Stones', 'Petravera Stone', 'Discipline Karate Institute', 'Meridian Motor Heritage', 'Sāri'],
+    related: ['GB Reality', 'KMG Stones', 'Next Level Family Restaurant', 'VYBORA Dance Club', 'Pranagni'],
     faqs: [
       {
         q: 'Do you work with businesses outside Devanahalli?',
@@ -53,14 +54,14 @@ const CONTENT = [
   },
   {
     slug: 'software-development',
-    icon: 'code',
+    art: 'software',
     title: 'Software Development Company in Bangalore | Swan Digital Solutions',
     description:
       'Software development company in Devanahalli, Bengaluru, building custom web applications, ERP and business software, and school management systems.',
-    h1: ['Software development company', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'Software development company in Bengaluru',
     intro:
       'From custom web applications to business management software and school management systems, Swan Digital Solutions builds software engineered around your exact workflow — not a template. We are based in Devanahalli and work with organisations across Devanahalli and Bengaluru (Bangalore).',
-    featuresHeading: ['Software shaped around', { text: 'how you work.', className: 'text-gradient' }],
+    featuresHeading: 'Software shaped around how you work',
     features: [
       { title: 'Custom web applications', desc: 'Tailored web apps engineered around your exact workflow, not a template.' },
       { title: 'Business management software', desc: 'Custom internal tools that streamline operations, inventory and reporting.' },
@@ -68,7 +69,7 @@ const CONTENT = [
       { title: 'Role-based access', desc: 'Separate sign-in paths for each role — like the Admin, Teacher and Parent logins in our school portal.' },
       { title: 'Multi-business workspaces', desc: 'One system for related businesses — StoneQuarryERP has dedicated workspaces for KMG Stones and Murudeshwara Stones.' },
     ],
-    related: ['StoneQuarryERP', 'J S Public Pre Primary School', 'SDS Tiles & Ceramics'],
+    related: [],
     faqs: [
       {
         q: 'What kind of software do you build?',
@@ -90,14 +91,14 @@ const CONTENT = [
   },
   {
     slug: 'school-management-software',
-    icon: 'school',
+    art: 'software',
     title: 'School Management Software in Bangalore | Swan Digital Solutions',
     description:
       'School management software for admissions, attendance, fees and parent communication, built by Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: ['School management software', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'School management software in Bengaluru',
     intro:
       'Swan Digital Solutions builds school management systems that bring admissions, attendance, fees and communication into one platform. We are based in Devanahalli and work with schools and institutes across Devanahalli and Bengaluru (Bangalore).',
-    featuresHeading: ['One system for', { text: 'your whole school.', className: 'text-gradient' }],
+    featuresHeading: 'One system for your whole school',
     features: [
       { title: 'Admissions', desc: 'Manage student admissions in one place instead of across paper files and spreadsheets.' },
       { title: 'Attendance', desc: 'Keep attendance records organised and available to the right staff.' },
@@ -105,7 +106,7 @@ const CONTENT = [
       { title: 'Parent communication', desc: 'Keep communication between the school and parents in one system.' },
       { title: 'Admin, Teacher and Parent logins', desc: 'Separate sign-in paths for each role, as in our J S Public Pre Primary School portal.' },
     ],
-    related: ['J S Public Pre Primary School'],
+    related: [],
     faqs: [
       {
         q: 'What does your school management software include?',
@@ -123,14 +124,14 @@ const CONTENT = [
   },
   {
     slug: 'erp-software',
-    icon: 'chart',
+    art: 'software',
     title: 'ERP Software Company in Bangalore | Swan Digital Solutions',
     description:
       'Custom ERP and business management software for operations, inventory and reporting, from Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: ['ERP & business software', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'ERP & business software in Bengaluru',
     intro:
       'Swan Digital Solutions builds custom ERP and business management software that streamlines operations, inventory and reporting around the way your team already works. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
-    featuresHeading: ['Run your business', { text: 'from one system.', className: 'text-gradient' }],
+    featuresHeading: 'Run your business from one system',
     features: [
       { title: 'Operations management', desc: 'Custom internal tools that bring day-to-day work into one place.' },
       { title: 'Inventory', desc: 'Keep stock and materials visible to the people who manage them.' },
@@ -138,7 +139,7 @@ const CONTENT = [
       { title: 'Role-based access', desc: 'Give each team member access to the parts of the system they need.' },
       { title: 'Multi-business workspaces', desc: 'One system for related businesses: StoneQuarryERP has workspaces for KMG Stones and Murudeshwara Stones.' },
     ],
-    related: ['StoneQuarryERP'],
+    related: [],
     faqs: [
       {
         q: 'Do you build custom ERP software?',
@@ -156,14 +157,14 @@ const CONTENT = [
   },
   {
     slug: 'hotel-restaurant-websites',
-    icon: 'hotel',
+    art: 'web',
     title: 'Hotel & Restaurant Website Design in Bangalore | Swan Digital',
     description:
       'Booking-ready hotel and restaurant websites with menus, galleries and reservations, designed by Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: ['Hotel & restaurant websites', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'Hotel & restaurant websites in Bengaluru',
     intro:
       'Swan Digital Solutions designs booking-ready websites for hotels, resorts, restaurants and cafes, with menus, galleries and reservations built for hospitality. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
-    featuresHeading: ['Websites made for', { text: 'hospitality.', className: 'text-gradient' }],
+    featuresHeading: 'Websites made for hospitality',
     features: [
       { title: 'Reservations and enquiries', desc: 'Clear paths that turn visitors into booking enquiries.' },
       { title: 'Menus', desc: 'Easy-to-read menus that work well on a guest’s phone.' },
@@ -171,7 +172,7 @@ const CONTENT = [
       { title: 'Mobile-first design', desc: 'Fast pages designed for guests searching on the go.' },
       { title: 'Maintenance after launch', desc: 'Ongoing updates, security patches and performance monitoring, handled for you.' },
     ],
-    related: [],
+    related: ['Next Level Family Restaurant'],
     faqs: [
       {
         q: 'Can guests make reservations through the website?',
@@ -189,14 +190,14 @@ const CONTENT = [
   },
   {
     slug: 'ai-solutions',
-    icon: 'bot',
+    art: 'ai',
     title: 'AI Solutions & Automation Company in Bangalore | Swan Digital',
     description:
       'Practical AI features and business automation mapped to real workflows, built by Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: ['AI solutions & automation', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'AI solutions & automation in Bengaluru',
     intro:
       'Swan Digital Solutions builds practical AI features and automations around real business workflows, so your team saves time on repetitive work. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
-    featuresHeading: ['AI built around', { text: 'real work.', className: 'text-gradient' }],
+    featuresHeading: 'AI built around real work',
     features: [
       { title: 'Workflow discovery', desc: 'We start by mapping the work, then decide where AI is genuinely useful.' },
       { title: 'Custom AI features', desc: 'AI features built into your website or business software.' },
@@ -204,7 +205,7 @@ const CONTENT = [
       { title: 'Human control', desc: 'Your team stays in charge of the decisions that matter.' },
       { title: 'System integrations', desc: 'Connect AI features to the systems your business already uses.' },
     ],
-    related: ['SDS Tiles & Ceramics'],
+    related: [],
     faqs: [
       {
         q: 'What AI solutions do you build?',
@@ -222,18 +223,19 @@ const CONTENT = [
   },
   {
     slug: 'digital-marketing',
-    icon: 'megaphone',
+    art: 'marketing',
     title: 'Digital Marketing Company in Bangalore | Swan Digital Solutions',
     description:
       'Digital marketing support from Swan Digital Solutions in Devanahalli — SEO, content and campaign support that brings the right traffic to your website.',
-    h1: ['Digital marketing services', { text: 'in Bengaluru.', className: 'text-gradient' }],
+    h1: 'Digital marketing services in Bengaluru',
     intro:
       'A website works best when the right people find it. Swan Digital Solutions provides digital marketing support — SEO, content and campaign support — for businesses in Devanahalli and Bengaluru, alongside the websites we build.',
-    featuresHeading: ['Bring the right people', { text: 'to your site.', className: 'text-gradient' }],
+    featuresHeading: 'Bring the right people to your site',
     features: [
-      { title: 'SEO support', desc: 'Help your website get found when customers search for what you offer.' },
-      { title: 'Content support', desc: 'Content for your website that speaks to the customers you want to reach.' },
-      { title: 'Campaign support', desc: 'Campaign support that brings the right traffic to your site.' },
+      { title: 'Search engine optimization', desc: 'Help your website get found when customers search for what you offer.' },
+      { title: 'Social media marketing', desc: 'A consistent presence on the channels your customers already use.' },
+      { title: 'Digital advertising', desc: 'Paid campaigns that lead to pages built to answer them.' },
+      { title: 'Content and campaign support', desc: 'Content that speaks to the customers you want to reach.' },
     ],
     related: [],
     faqs: [
@@ -252,6 +254,43 @@ const CONTENT = [
     ],
   },
 
+  {
+    slug: 'business-growth',
+    art: 'growth',
+    title: 'Business Analysis & IT Consulting in Bangalore | Swan Digital',
+    description:
+      'Business analysis, process improvement and technology consulting from Swan Digital Solutions in Devanahalli, Bengaluru, with practical steps for growth.',
+    h1: 'Business analysis & growth in Bengaluru',
+    intro:
+      'Before you invest in software or a new website, it helps to know where technology will make the most difference. Swan Digital Solutions reviews your goals, workflows and opportunities, then identifies practical steps for sustainable growth. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
+    featuresHeading: 'From how you work today to what comes next',
+    features: [
+      { title: 'Digital transformation', desc: 'Move work that lives on paper, in registers and in spreadsheets into systems your team can share.' },
+      { title: 'Business process improvement', desc: 'Map how work moves through your business and remove the steps that slow it down.' },
+      { title: 'Technology consulting', desc: 'Plain advice on what to build, what to buy and what to leave alone.' },
+      { title: 'Growth-oriented solutions', desc: 'Websites, software and marketing planned around one set of business goals.' },
+    ],
+    related: [],
+    faqs: [
+      {
+        q: 'Do I need to know what software I want before we talk?',
+        a: 'No. Tell us about your business and what you would like to improve. Working out what is worth building is part of this service.',
+      },
+      {
+        q: 'Can you build what you recommend?',
+        a: 'Yes. Our team also designs and builds websites, business software and AI solutions, so a plan can move straight into design and development.',
+      },
+      {
+        q: 'Do you work with businesses in Bengaluru?',
+        a: 'Yes. We are based in Devanahalli, serve businesses in Bengaluru, and work with clients elsewhere remotely.',
+      },
+      {
+        q: 'How much does it cost?',
+        a: 'Pricing is scoped to the work. Share your goals through the contact form or call +91 83105 79306 to request a quote.',
+      },
+    ],
+  },
+
   // ---------------------------------------------------------------------------
   // DRAFTS — not built, not linked, not in sitemap.xml.
   // Fill in reviewed, accurate content, then set status: 'published' in
@@ -259,24 +298,24 @@ const CONTENT = [
   // ---------------------------------------------------------------------------
   {
     slug: 'seo',
-    icon: 'search',
+    art: 'marketing',
     title: 'SEO Services in Devanahalli & Bengaluru | Swan Digital Solutions',
     description: null, // TODO: confirmed description of the SEO service
-    h1: ['SEO services', { text: 'in Devanahalli.', className: 'text-gradient' }],
+    h1: 'SEO services in Devanahalli',
     intro: null, // TODO: what the SEO service includes, in the business's own words
-    featuresHeading: ['Get found by', { text: 'local customers.', className: 'text-gradient' }],
+    featuresHeading: 'Get found by local customers',
     features: [], // TODO: confirmed deliverables (e.g. technical SEO, on-page, local SEO / Google Business Profile, reporting)
     related: [], // TODO: only client projects where SEO work was actually delivered
     faqs: [], // TODO
   },
   {
     slug: 'social-media-marketing',
-    icon: 'share',
+    art: 'marketing',
     title: 'Social Media Marketing in Devanahalli & Bengaluru | Swan Digital Solutions',
     description: null, // TODO
-    h1: ['Social media marketing', { text: 'in Devanahalli.', className: 'text-gradient' }],
+    h1: 'Social media marketing in Devanahalli',
     intro: null, // TODO
-    featuresHeading: ['Show up where', { text: 'customers scroll.', className: 'text-gradient' }],
+    featuresHeading: 'Show up where customers scroll',
     features: [], // TODO: confirmed platforms and deliverables
     related: [], // TODO
     faqs: [], // TODO
