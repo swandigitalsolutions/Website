@@ -31,7 +31,7 @@ export default function WorkVideo({ name, format, title, className = '' }) {
         data-video-toggle
         hidden
         aria-label={`Pause the ${title} recording`}
-        className={`absolute right-3 top-3 z-20 flex h-11 w-11 [&[hidden]]:hidden items-center justify-center rounded-full bg-night/60 text-white backdrop-blur transition-colors hover:bg-night/80 ${className}`}
+        className={`absolute right-3 top-3 z-20 flex h-11 w-11 [&[hidden]]:hidden items-center justify-center rounded-full bg-night/80 text-white transition-colors hover:bg-night ${className}`}
       >
         <Pause size={16} aria-hidden="true" data-icon="pause" />
         <Play size={16} aria-hidden="true" data-icon="play" className="hidden" />

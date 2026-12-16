@@ -213,6 +213,12 @@
 #top .glow {
   animation: drift 18s ease-in-out infinite alternate;
 }
+/* Looping hero animations pause once the hero is off screen (site-motion.js
+   adds .is-away), so they never cost anything while the page scrolls. */
+#top.is-away .glow,
+#top.is-away .ht-depth {
+  animation-play-state: paused;
+}
 @keyframes drift {
   to {
     transform: translate3d(-6%, 8%, 0) scale(1.12);
@@ -335,7 +341,16 @@
   from {
     opacity: 0;
     transform: translateY(0.4em) rotate(3deg);
-    filter: blur(12px);
+  }
+}
+/* The soft blur each word rises out of is costly to draw: desktop only. */
+@media (hover: hover) and (pointer: fine) {
+  @keyframes rw-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em) rotate(3deg);
+      filter: blur(12px);
+    }
   }
 }
 .ht-select {
@@ -516,15 +531,21 @@
   transform: translateY(-2px);
 }
 
-/* Red reading-progress line under the header (where supported). */
+/* Red reading-progress line under the header (where supported). Tied to the
+   scroll, it restyles the header on every scrolled frame, so it is desktop
+   only: a phone gets a scroll with nothing to update. */
 .progress {
+  display: none;
   transform-origin: 0 50%;
   transform: scaleX(0);
 }
-@supports (animation-timeline: scroll()) {
-  .progress {
-    animation: progress linear both;
-    animation-timeline: scroll(root);
+@media (hover: hover) and (pointer: fine) {
+  @supports (animation-timeline: scroll()) {
+    .progress {
+      display: block;
+      animation: progress linear both;
+      animation-timeline: scroll(root);
+    }
   }
 }
 @keyframes progress {
@@ -657,11 +678,21 @@
 .will-split {
   visibility: hidden;
 }
+/* Heading lines (split ahead of time by site-motion.js) wait below their
+   masks, then rise 90ms apart when the heading enters. */
+.is-split:not(.is-in) .split-line {
+  transform: translate3d(0, 108%, 0);
+}
+.is-split.is-in .split-line {
+  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms);
+}
 
 /* Process: the giant numbers drift and brighten, and the line draws itself,
    tied to the scroll by the browser itself (no script per frame). Where
-   scroll-driven animations are not supported they simply show finished. */
-@media (prefers-reduced-motion: no-preference) {
+   scroll-driven animations are not supported they simply show finished.
+   Desktop only: each scrolled frame restyles them on the main thread, which a
+   phone feels; there the step text still rises in (data-in). */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
 @supports (animation-timeline: view()) {
   [data-step] {
     animation: step-drift linear both;

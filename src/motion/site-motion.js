@@ -11,7 +11,7 @@
 // the main thread) started by one IntersectionObserver, so nothing here
 // measures the page on scroll. The process numbers and line are CSS
 // scroll-driven animations (index.css). GSAP is only used to split headings
-// into lines and to swing the slider.
+// into lines (ahead of time, while idle) and to swing the slider (desktop).
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 
@@ -67,47 +67,63 @@ export function initMotion() {
   }
   if (window.matchMedia('(hover: hover)').matches) document.addEventListener('pointermove', onPointer, { passive: true })
 
-  // Headings are split into lines only as they come into view. As the lines
-  // land, the grey second line catches the hero's warm light (.tone-2.is-lit).
+  // Headings: split into lines ahead of time, a few at a time while the
+  // browser is idle, so no split (a full measure of the text) ever lands in
+  // the middle of a scroll. Each line then rises out of its mask as a CSS
+  // transition when the heading enters: nothing runs on the main thread per
+  // frame. A heading reached before its turn simply shows.
   const splits = []
-  const tweens = []
-  const splitHeading = (el) =>
-    splits.push(
-      SplitText.create(el, {
-        type: 'lines',
-        mask: 'lines',
-        onSplit: (split) => {
-          tweens.push(
-            gsap.from(split.lines, {
-              yPercent: 108,
-              duration: 1.1,
-              stagger: 0.09,
-              ease: 'expo.out',
-              force3D: true,
-              onStart: () => el.querySelectorAll('.tone-2').forEach((t) => t.classList.add('is-lit')),
-            }),
-          )
-        },
-      }),
-    )
-  // Hidden until split, so the unsplit heading never flashes.
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   headings.forEach((el) => el.classList.add('will-split'))
   const headingWatch = new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
         if (!e.isIntersecting) return
-        headingWatch.unobserve(e.target)
-        splitHeading(e.target)
-        e.target.classList.remove('will-split')
+        const el = e.target
+        headingWatch.unobserve(el)
+        el.classList.remove('will-split')
+        el.classList.add('is-in')
+        // The warm light across the grey line repaints the text each frame:
+        // desktop only, where there is power to spare.
+        if (fine && el.classList.contains('is-split'))
+          el.querySelectorAll('.tone-2').forEach((t) => t.classList.add('is-lit'))
       }),
     { rootMargin: '0px 0px -10% 0px' },
   )
+  const queue = [...headings]
+  let idleId = 0
+  const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 50))
+  const cancelIdle = window.cancelIdleCallback || clearTimeout
+  const splitSome = (deadline) => {
+    while (queue.length && deadline.timeRemaining() > 4) {
+      const el = queue.shift()
+      if (el.classList.contains('is-in')) continue // already reached: leave it whole
+      const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' })
+      split.lines.forEach((line, i) => line.style.setProperty('--i', i))
+      el.classList.add('is-split')
+      el.classList.remove('will-split')
+      splits.push(split)
+    }
+    if (queue.length) idleId = idle(splitSome, { timeout: 1500 })
+  }
+  idleId = idle(splitSome, { timeout: 1500 })
   headings.forEach((el) => headingWatch.observe(el))
   observers.push(headingWatch)
+
+  // Looping hero animations stop once the hero is scrolled away.
+  const hero = document.getElementById('top')
+  if (hero) {
+    const heroWatch = new IntersectionObserver(([e]) => hero.classList.toggle('is-away', !e.isIntersecting))
+    heroWatch.observe(hero)
+    observers.push(heroWatch)
+  }
 
   // The before/after slider swings once on its own, to show it can be dragged.
   // It is a React island, so the value goes through the input event React
   // listens to. Stops at once if the visitor takes hold of it.
+  // Desktop only: on a phone each step re-renders the slider while the visitor
+  // is scrolling, and a thumb finds the handle without the hint.
+  const tweens = []
   const sweepWatch = new IntersectionObserver(
     (entries) =>
       entries.forEach((e) => {
@@ -137,12 +153,13 @@ export function initMotion() {
       }),
     { threshold: 0.6 },
   )
-  document.querySelectorAll('[data-sweep]').forEach((el) => sweepWatch.observe(el))
+  if (fine) document.querySelectorAll('[data-sweep]').forEach((el) => sweepWatch.observe(el))
   observers.push(sweepWatch)
 
   return () => {
     document.removeEventListener('pointermove', onPointer)
     observers.forEach((o) => o.disconnect())
+    cancelIdle(idleId)
     tweens.forEach((t) => t.kill())
     splits.forEach((s) => s.revert())
   }

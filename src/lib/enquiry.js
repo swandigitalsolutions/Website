@@ -30,14 +30,28 @@ export function asText(f) {
   return lines.join('\n')
 }
 
-/** Resolves only when the form service confirms it accepted the enquiry. */
+/** Resolves only when the form service confirms it accepted the enquiry.
+ *  keepalive lets the request finish even if the visitor leaves the page. */
 export async function sendEnquiry(formData, { timeout = 20000 } = {}) {
   const res = await fetch(AJAX_ACTION, {
     method: 'POST',
     headers: { Accept: 'application/json' },
     body: formData,
+    keepalive: true,
     signal: AbortSignal.timeout(timeout),
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok || String(data.success) !== 'true') throw new Error(data.message || `Form service replied ${res.status}`)
+}
+
+/** Tries the background send twice before giving up. The form service can
+ *  take well over half a minute to answer, so each try gets 45 seconds; the
+ *  visitor is never kept waiting for it. */
+export async function sendWithRetry(formData) {
+  try {
+    await sendEnquiry(formData, { timeout: 45000 })
+  } catch {
+    await new Promise((r) => setTimeout(r, 2000))
+    await sendEnquiry(formData, { timeout: 45000 })
+  }
 }

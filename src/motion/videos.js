@@ -25,11 +25,34 @@ export function initVideos() {
     video.play().catch(() => {})
   }
 
+  // A recording starts only once the scroll has settled: loading it and
+  // waking the decoder mid-swipe would cost a phone frames.
+  let lastScroll = 0
+  const onScroll = () => {
+    lastScroll = performance.now()
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  const visible = new Set()
+  const timers = new Map()
+  const playWhenSettled = (video) => {
+    clearTimeout(timers.get(video))
+    const wait = performance.now() - lastScroll
+    if (wait < 250) return timers.set(video, setTimeout(() => playWhenSettled(video), 250 - wait))
+    timers.delete(video)
+    if (visible.has(video) && !video.dataset.userPaused) play(video)
+  }
+
   const watch = new IntersectionObserver(
     (entries) =>
       entries.forEach(({ target: video, isIntersecting }) => {
-        if (isIntersecting && !video.dataset.userPaused && !still) play(video)
-        else if (!isIntersecting) video.pause()
+        if (isIntersecting) {
+          visible.add(video)
+          if (!video.dataset.userPaused && !still) playWhenSettled(video)
+        } else {
+          visible.delete(video)
+          clearTimeout(timers.get(video))
+          video.pause()
+        }
       }),
     { threshold: 0.4 },
   )
@@ -64,6 +87,8 @@ export function initVideos() {
   })
 
   return () => {
+    window.removeEventListener('scroll', onScroll)
+    timers.forEach((t) => clearTimeout(t))
     watch.disconnect()
     cleanups.forEach((c) => c())
   }

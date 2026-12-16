@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check } from 'lucide-react'
 import { COMPANY, whatsappHref } from '../data/company'
-import { BUDGET_OPTIONS, EMPTY, FORM_ACTION, SERVICE_OPTIONS, asText, sendEnquiry, validate } from '../lib/enquiry'
+import { BUDGET_OPTIONS, EMPTY, FORM_ACTION, SERVICE_OPTIONS, asText, sendWithRetry, validate } from '../lib/enquiry'
 
-// How long the filled "Sent" button holds before the card turns over (index.css).
-const HOLD_MS = 550
+// How long the filled "Sent" button shows before the card turns over (index.css).
+const HOLD_MS = 350
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
@@ -12,9 +12,9 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const inertIf = (on) => (on ? { inert: '' } : {})
 
 /**
- * Compact project enquiry card. While sending, the button fills like a
- * progress bar; once the form service confirms, the card turns over to show
- * the confirmation on its back. "Send another enquiry" turns it back.
+ * Compact project enquiry card. On a valid submit the button fills, then the
+ * card turns over at once to thank the visitor while the enquiry is sent in
+ * the background (lib/enquiry.js). "Send another enquiry" turns it back.
  */
 export default function EnquiryForm() {
   const [form, setForm] = useState(EMPTY)
@@ -24,6 +24,10 @@ export default function EnquiryForm() {
   // which way the card last turned: not yet, over to the back, or back again
   const [side, setSide] = useState('front')
   const [sentName, setSentName] = useState('')
+  // The enquiry as text, kept for the WhatsApp and email buttons in case the
+  // background send fails after the thank-you has shown.
+  const [sentText, setSentText] = useState('')
+  const [undelivered, setUndelivered] = useState(false)
   const back = useRef(null)
   const failure = useRef(null)
   const errors = validate(form)
@@ -64,7 +68,13 @@ export default function EnquiryForm() {
   }, [])
 
   useEffect(() => {
-    if (status === 'sent') back.current?.focus({ preventScroll: true })
+    if (status === 'sent' && back.current) {
+      back.current.focus({ preventScroll: true })
+      // Bring the thank-you fully into view, clear of the fixed header.
+      const top = back.current.getBoundingClientRect().top
+      if (top < 96 || top > window.innerHeight * 0.5)
+        window.scrollBy({ top: top - 96, behavior: reducedMotion() ? 'auto' : 'smooth' })
+    }
     if (status === 'failed') {
       failure.current?.focus({ preventScroll: true })
       failure.current?.scrollIntoView({ block: 'nearest' })
@@ -85,13 +95,12 @@ export default function EnquiryForm() {
     }
     const data = new FormData(e.currentTarget)
     if (data.get('_honey')) return
-    setStatus('sending')
-    try {
-      await sendEnquiry(data)
-    } catch {
-      setStatus('failed')
-      return
-    }
+    // The thank-you shows at once; the enquiry goes in the background. If the
+    // form service fails twice, the thank-you offers WhatsApp and email with
+    // the enquiry filled in, so it is never lost.
+    setSentText(asText(form))
+    setUndelivered(false)
+    sendWithRetry(data).catch(() => setUndelivered(true))
     setSentName(form.name.trim().split(/\s+/)[0])
     setStatus('done')
     if (!reducedMotion()) await wait(HOLD_MS)
@@ -103,6 +112,7 @@ export default function EnquiryForm() {
     setForm(EMPTY)
     setTouched({})
     setSentName('')
+    setUndelivered(false)
     setStatus('idle')
     setSide('again')
     setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), reducedMotion() ? 0 : 700)
@@ -235,10 +245,10 @@ export default function EnquiryForm() {
                 className="arrive mt-6 text-[clamp(1.5rem,1.2rem+1vw,2rem)] font-bold leading-tight tracking-[-0.02em]"
                 style={{ '--i': 1 }}
               >
-                {sentName ? `Thanks, ${sentName}. Your enquiry is sent.` : 'Your enquiry is sent.'}
+                {sentName ? `Thanks for contacting us, ${sentName}!` : 'Thanks for contacting us!'}
               </h3>
               <p className="arrive mt-3 text-muted" style={{ '--i': 2 }}>
-                It is in our inbox now. We will reply by email or phone, usually within one business day.
+                Your enquiry is with our team. We will contact you soon, usually within one business day.
               </p>
               <ol className="arrive mt-6 grid gap-3 text-[0.9375rem]" style={{ '--i': 3 }} aria-label="What happens next">
                 {['Enquiry received', 'We reply within one business day', 'A short call to plan the next steps'].map((t, i) => (
@@ -258,6 +268,21 @@ export default function EnquiryForm() {
                   </li>
                 ))}
               </ol>
+              {undelivered && (
+                <div role="alert" className="mt-6 border-l-2 border-red pl-4 text-[0.9375rem]">
+                  <p className="text-muted">
+                    Our form service is slow to confirm right now. To be sure it reaches us, send the same message in one tap:
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-x-6">
+                    <a href={whatsappHref(sentText)} target="_blank" rel="noreferrer" className="link">
+                      <span>Send on WhatsApp</span>
+                    </a>
+                    <a href={`${COMPANY.emailHref}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent(sentText)}`} className="link">
+                      <span>Send by email</span>
+                    </a>
+                  </div>
+                </div>
+              )}
               <div className="arrive mt-7" style={{ '--i': 4 }}>
                 <button type="button" onClick={again} className="btn btn-quiet min-h-[2.75rem] px-5 text-[0.9375rem]">
                   Send another enquiry
