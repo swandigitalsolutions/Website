@@ -24,7 +24,7 @@
       ]
     },
     {
-      "source": "/(swan-logo.png|swan-mark.webp|og-image.jpg)",
+      "source": "/(swan-logo.png|swan-logo-light.webp|swan-logo-dark.webp|swan-badge-512.png|swan-badge-192.png|og-image.jpg)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }
       ]

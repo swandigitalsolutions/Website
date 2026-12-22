@@ -150,13 +150,16 @@ export default function Navbar({ localIds = ALL_IDS }) {
 
 export function Brand({ href = '/', ...rest }) {
   return (
-    <a href={href} {...rest} className="flex min-h-[2.75rem] items-center gap-3">
-      <img src="/swan-mark.webp" alt="" width="185" height="323" className="h-11 w-auto" />
-      <span className="leading-none">
-        <span className="block text-[1.1875rem] font-[620] tracking-[0.06em] [font-stretch:112%]">SWAN </span>
-        <span className="mt-1 block whitespace-nowrap text-[0.6875rem] font-medium tracking-[0.02em]">Digital Solutions</span>
-        <span className="sr-only">, home</span>
+    <a href={href} {...rest} className="brand flex min-h-[2.75rem] shrink-0 items-center gap-2.5 sm:gap-3">
+      {/* The Swan wordmark: white on dark surfaces, black on light ones (index.css). */}
+      <img src="/swan-logo-light.webp" alt="Swan" width="480" height="317" className="brand-on-dark h-11 w-auto sm:h-14" />
+      <img src="/swan-logo-dark.webp" alt="" width="480" height="317" className="brand-on-light h-11 w-auto sm:h-14" />
+      <span className="border-l border-line/30 pl-2.5 max-[399px]:hidden text-[0.5625rem] font-medium uppercase leading-[1.35] tracking-[0.14em] opacity-80 sm:pl-3 sm:text-[0.625rem] sm:tracking-[0.2em]">
+        Digital
+        <br />
+        Solutions
       </span>
+      <span className="sr-only">, home</span>
     </a>
   )
 }

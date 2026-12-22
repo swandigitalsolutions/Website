@@ -191,6 +191,17 @@
   }
 }
 
+/* Brand (Navbar.jsx): one wordmark shows, matched to the surface behind it. */
+.brand-on-light {
+  display: none;
+}
+[data-tone='light'] .brand-on-light {
+  display: block;
+}
+[data-tone='light'] .brand-on-dark {
+  display: none;
+}
+
 /* Soft Swan-red light at the edges of a dark section. Purely decorative. */
 .glow {
   pointer-events: none;
