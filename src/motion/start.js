@@ -51,3 +51,14 @@ export function startChat(render) {
     }, 2000)
   }, 3500)
 }
+
+/** Adds the Christmas layer (snow, Santa, the offer) once the page is idle. */
+export function startChristmas(render) {
+  idle(() => {
+    import('../components/Christmas').then(({ default: Christmas }) => {
+      const el = document.createElement('div')
+      document.body.append(el)
+      render(el, Christmas)
+    })
+  }, 1500)
+}

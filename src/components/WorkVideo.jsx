@@ -3,8 +3,10 @@ import { Pause, Play } from 'lucide-react'
 /**
  * A silent screen recording of a live project. It is plain HTML: the
  * script in src/motion/videos.js plays it while it is on screen (not with
- * reduced motion) and runs the pause button. Without JavaScript it shows the
- * first frame with the browser's own controls.
+ * reduced motion) and runs the pause button. Its still (data-poster) is only
+ * fetched once that frame is shown and near the screen, so the hidden device
+ * frames and the cards further down cost a phone nothing on load. Without
+ * JavaScript it shows the browser's own controls.
  */
 export default function WorkVideo({ name, format, title, className = '' }) {
   const stem = `/work/video/${name}-${format}`
@@ -18,7 +20,7 @@ export default function WorkVideo({ name, format, title, className = '' }) {
         loop
         playsInline
         preload="none"
-        poster={`${stem}.webp`}
+        data-poster={`${stem}.webp`}
         width={w}
         height={h}
         aria-label={`Screen recording of the ${title} website, scrolling through its pages, without sound`}

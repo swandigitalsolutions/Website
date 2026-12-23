@@ -41,7 +41,7 @@ export default function WhySwan() {
           </h2>
         </div>
 
-        <ul data-stagger className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 lg:grid-cols-3">
+        <ul data-stagger="tilt" className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 lg:grid-cols-3">
           {REASONS.map((r, i) => {
             const Icon = ICONS[i]
             return (

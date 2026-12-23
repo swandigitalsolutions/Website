@@ -14,6 +14,7 @@
   --paper: 247 246 243;
   --red: 214 26 36;
   --red-deep: 176 16 26;
+  --gold: 214 170 84; /* the logo's crown */
   --gutter: clamp(1.25rem, 4vw, 4rem);
 }
 
@@ -689,13 +690,29 @@
 .will-split {
   visibility: hidden;
 }
-/* Heading lines (split ahead of time by site-motion.js) wait below their
-   masks, then rise 90ms apart when the heading enters. */
-.is-split:not(.is-in) .split-line {
-  transform: translate3d(0, 108%, 0);
+/* Heading words (split ahead of time on a desktop, desktop-motion.js) wait
+   below their line's mask, tipped 4 degrees, then rise upright 70ms apart
+   when the heading enters. A phone splits nothing: the lines the heading is
+   written in (its block spans) rise 100ms apart, or the whole heading. */
+.is-split .split-word {
+  transform-origin: 0 100%;
 }
-.is-split.is-in .split-line {
-  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 90ms);
+.is-split.by-word:not(.is-in) .split-word {
+  transform: translate3d(0, 115%, 0) rotate(4deg);
+}
+.is-split.by-word.is-in .split-word {
+  transition: transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 70ms);
+}
+.will-in[data-split]:not(.is-in) > .block,
+.will-in[data-split]:not(.is-in):not(:has(> .block)) {
+  opacity: 0;
+  transform: translate3d(0, 0.45em, 0);
+}
+.is-in[data-split] > .block,
+.is-in[data-split]:not(:has(> .block)) {
+  transition:
+    opacity 800ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 100ms),
+    transform 1000ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 100ms);
 }
 
 /* Process: the giant numbers drift and brighten, and the line draws itself,
@@ -1041,5 +1058,783 @@
   }
   100% {
     opacity: 0;
+  }
+}
+
+/* ---------- Entrance variants and scroll scenes (site-motion.js) ----------
+   Upframe-style motion, compositor-only (transform, opacity, filter):
+   - data-in text clears from a soft blur on desktop (a phone skips the blur);
+   - data-in="scale" opens out; data-stagger="tilt" cards tip up into place;
+   - no whole section moves: scaling a screen-sized layer with the scroll
+     halved the frame rate in testing, so each section reveals through its
+     content (label, heading, text, cards);
+   - data-read (desktop): a paragraph's words brighten as it is scrolled.
+   The start states apply only while .will-in has not become .is-in. */
+/* The label over a heading rises a short way, just ahead of the heading. */
+.will-in:not(.is-in)[data-in='kicker'] {
+  transform: translate3d(0, 0.875rem, 0);
+}
+/* A block holding a read-along paragraph only fades: the words carry it. */
+.will-in:not(.is-in)[data-in]:has(.is-read) {
+  transform: none;
+}
+.will-in:not(.is-in)[data-in='scale'] {
+  transform: translate3d(0, 3rem, 0) scale(0.94);
+}
+.will-in:not(.is-in)[data-stagger='tilt'] > * {
+  transform: perspective(1200px) translate3d(0, 4.5rem, 0) rotateX(-24deg);
+  transform-origin: 50% 100%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .will-in:not(.is-in):is(p[data-in]:not([data-in='kicker']), [data-in='soft']) {
+    filter: blur(8px);
+  }
+  .is-in:is(p[data-in]:not([data-in='kicker']), [data-in='soft']) {
+    transition:
+      opacity 900ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1100ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Scroll scenes: the browser ties them to the scroll itself (no script per
+   frame). Desktop only, like the process line: each scrolled frame restyles
+   them, which a phone would feel. Without support everything shows still. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+@supports (animation-timeline: view()) {
+  [data-read].is-read {
+    view-timeline: --read block;
+  }
+  [data-read].is-read .read-word {
+    animation: read-in linear both;
+    animation-timeline: --read;
+    animation-range: cover var(--r0) cover var(--r1);
+  }
+}
+}
+@keyframes read-in {
+  from {
+    opacity: 0.16;
+  }
+}
+
+/* ---------- Work row (Works.jsx) ------------------------------------------
+   All five projects in one line: five compact cards across from 1024px; below
+   that the row swipes (native scroll, snapping card to card), with the next
+   card peeking in so the row reads as more. */
+.work-row {
+  /* Positioned, so the cards' screen-reader labels (absolutely placed) are
+     clipped by the row instead of widening the page. */
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 78%;
+  gap: 1rem;
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 0.75rem var(--gutter) 1.25rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+}
+.work-row > * {
+  scroll-snap-align: start;
+}
+@media (pointer: coarse) {
+  .work-row {
+    scrollbar-width: none;
+  }
+}
+@media (min-width: 640px) {
+  .work-row {
+    grid-auto-columns: 44%;
+  }
+}
+@media (min-width: 1024px) {
+  .work-row {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}
+@media (min-width: 1280px) {
+  .work-row {
+    gap: 1rem;
+  }
+}
+/* The project link: its arrow steps out on hover. */
+.work-link svg {
+  transition: translate 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-link:hover svg {
+  translate: 2px -2px;
+}
+.work-link:hover > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+/* On a mouse, a card lifts and its device leans in while it is pointed at;
+   the warm light under the device brightens (opacity, so nothing repaints). */
+.work-card .device-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 60% at 50% 100%, rgb(var(--red) / 0.38), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-card {
+    transition:
+      translate 600ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 400ms;
+  }
+  .work-card .device {
+    transition: scale 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .work-card .device-stage::before {
+    transition: opacity 500ms;
+  }
+  .work-card:is(:hover, :has(:focus-visible)) {
+    translate: 0 -0.5rem;
+    border-color: rgb(255 255 255 / 0.2);
+  }
+  .work-card:is(:hover, :has(:focus-visible)) .device {
+    scale: 1.06;
+  }
+  .work-card:is(:hover, :has(:focus-visible)) .device-stage::before {
+    opacity: 1;
+  }
+  /* The play button shows with the card's attention, not five at once. */
+  .work-card [data-video-toggle] {
+    opacity: 0;
+    transition: opacity 300ms, background-color 150ms;
+  }
+  .work-card:is(:hover, :has(:focus-visible)) [data-video-toggle] {
+    opacity: 1;
+  }
+}
+/* With reduced motion nothing plays by itself: the button stays in view. */
+@media (prefers-reduced-motion: reduce) {
+  .work-card [data-video-toggle] {
+    opacity: 1;
+  }
+}
+/* Fan-in: the cards rise into line from a loose fan, the outer ones from
+   further out and tilted (--r runs -1 to 1 across the row, set by
+   site-motion.js). In the swiping row they simply rise out of its edge. */
+.will-in:not(.is-in)[data-stagger='fan'] > * {
+  transform: translate3d(0, 4rem, 0);
+  transform-origin: 50% 100%;
+}
+@media (min-width: 1024px) {
+  .will-in:not(.is-in)[data-stagger='fan'] > * {
+    transform: translate3d(calc(var(--r, 0) * 14%), 6rem, 0) rotate(calc(var(--r, 0) * 5deg)) scale(0.92);
+  }
+}
+
+/* ---------- Christmas layer (Christmas.jsx, in season only) -----------------
+   Changes nothing under it, and all motion is transform and opacity.
+   The snow falls in the hero only (Festive.jsx, XmasSnow): fixed over the
+   whole site, it made every frame of every section redraw the screen. It
+   pauses with the hero's other loops once the hero is off screen. */
+.xmas-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  animation: xmas-fade 2s ease-out both;
+}
+.xmas-snow i {
+  position: absolute;
+  top: -1rem;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 255 255 / 0.95) 0 35%, rgb(255 255 255 / 0) 70%);
+  opacity: var(--o);
+  animation: xmas-fall-a var(--t) linear var(--d) infinite;
+}
+/* Three fixed drift paths (no variables inside keyframes, so the browser
+   runs every flake off the main thread). */
+.xmas-snow i:nth-child(3n + 2) {
+  animation-name: xmas-fall-b;
+}
+.xmas-snow i:nth-child(3n) {
+  animation-name: xmas-fall-c;
+}
+@keyframes xmas-fall-a {
+  to {
+    transform: translate3d(60px, 105vh, 0);
+  }
+}
+@keyframes xmas-fall-b {
+  to {
+    transform: translate3d(-50px, 105vh, 0);
+  }
+}
+@keyframes xmas-fall-c {
+  to {
+    transform: translate3d(15px, 105vh, 0);
+  }
+}
+@keyframes xmas-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Every fifth flake is a six-armed snowflake. */
+.xmas-snow i:nth-child(5n) {
+  width: calc(var(--s) * 3);
+  height: calc(var(--s) * 3);
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M12 2 9.8 4.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l3 .8M3.3 7l.8 3M20.7 17l-3-.8M20.7 17l-.8-3M3.3 17l.8-3M3.3 17l3-.8M20.7 7l-3 .8M20.7 7l-.8 3'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+/* Fewer flakes on a phone. */
+@media (max-width: 639px) {
+  .xmas-snow i:nth-child(n + 15) {
+    display: none;
+  }
+}
+
+/* Santa in the bottom-left corner: opens the offer. (The chat is bottom-right.) */
+.xmas-santa {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 9999px;
+  border: 2px solid rgb(var(--gold) / 0.7);
+  background: radial-gradient(circle at 50% 40%, #2a0d10, rgb(var(--coal)));
+  padding: 0.3rem;
+  box-shadow: 0 10px 30px -8px rgb(var(--red) / 0.6);
+  animation:
+    xmas-santa-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s both,
+    xmas-bob 3.2s ease-in-out 2s infinite alternate;
+  transition: border-color 300ms;
+}
+.xmas-santa:hover {
+  border-color: rgb(var(--gold));
+}
+.xmas-tag {
+  position: absolute;
+  left: calc(100% - 0.5rem);
+  top: -0.4rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: rgb(var(--red));
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 650;
+  color: #fff;
+}
+@media (min-width: 640px) {
+  .xmas-santa {
+    left: 1.5rem;
+    bottom: 1.5rem;
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+}
+/* Fades in only: the bob is the one thing that moves him, so the browser can
+   run both off the main thread (two movements at once would not be). */
+@keyframes xmas-santa-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes xmas-bob {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+/* The offer pop-up. */
+.xmas-offer {
+  width: min(27rem, calc(100vw - 2rem));
+  max-width: none;
+  margin: auto;
+  overflow: visible;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: rgb(var(--ink));
+}
+.xmas-offer::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+.xmas-offer[open]::backdrop {
+  animation: xmas-fade 300ms ease-out;
+}
+.xmas-offer[open] .xmas-card {
+  animation: xmas-pop 550ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes xmas-pop {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.92);
+  }
+}
+.xmas-card {
+  position: relative;
+  margin-top: 3.5rem;
+  border-radius: 1.75rem;
+  border: 1px solid rgb(var(--gold) / 0.35);
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgb(var(--red) / 0.28), transparent 60%),
+    rgb(var(--coal));
+  padding: 4.25rem 1.5rem 1.75rem;
+  text-align: center;
+  box-shadow: 0 40px 100px -30px rgb(var(--red) / 0.45);
+}
+@media (min-width: 640px) {
+  .xmas-card {
+    padding-inline: 2.25rem;
+  }
+}
+.xmas-card-santa {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 7.5rem;
+  height: 7.5rem;
+  translate: -50% -55%;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.5));
+}
+.xmas-30 {
+  background: linear-gradient(100deg, #ffd166, #ff9f43 55%, #ff5a4e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.xmas-close {
+  position: absolute;
+  right: 0.75rem;
+  top: 0.75rem;
+  display: flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: rgb(var(--muted));
+  transition:
+    color 200ms,
+    background-color 200ms;
+}
+.xmas-close:hover {
+  color: rgb(var(--ink));
+  background: rgb(255 255 255 / 0.08);
+}
+
+/* ---------- Christmas theme (Festive.jsx, in season only) -----------------
+   Pieces of the page itself: lights under the header, the swan's Santa hat,
+   baubles and snow in the hero, the offer section, the footer greeting. All
+   of them are in the HTML and show only while <html> has .is-festive, which
+   is set before the first paint (scripts/prerender.mjs), so nothing jumps. */
+html:not(.is-festive) .xmas-only {
+  display: none !important;
+}
+
+/* String lights: a wire with sockets, and four strings of coloured bulbs
+   laid over it, each twinkling at its own pace. */
+.xmas-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 24px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24'%3E%3Cpath d='M0 2Q48 12 96 2' fill='none' stroke='%235b6b60' stroke-width='1.3'/%3E%3Cg fill='%23484848'%3E%3Crect x='10.5' y='3.2' width='3' height='3.6' rx='.7'/%3E%3Crect x='34.5' y='5.6' width='3' height='3.6' rx='.7'/%3E%3Crect x='58.5' y='5.6' width='3' height='3.6' rx='.7'/%3E%3Crect x='82.5' y='3.2' width='3' height='3.6' rx='.7'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 96px 24px repeat-x;
+}
+.xmas-lights i {
+  position: absolute;
+  inset: 0;
+  background-size: 96px 24px;
+  background-repeat: repeat-x;
+  animation: xmas-twinkle var(--t) ease-in-out var(--d) infinite alternate;
+}
+.xmas-lights i:nth-child(1) {
+  --t: 1.7s;
+  --d: 0s;
+  background-image:
+    radial-gradient(2.8px 3.9px at 12px 10.5px, #fff 0 12%, #ff4d4d 35% 82%, transparent 100%),
+    radial-gradient(11px 11px at 12px 10.5px, rgb(255 77 77 / 0.5), transparent 70%);
+}
+.xmas-lights i:nth-child(2) {
+  --t: 2.3s;
+  --d: -0.8s;
+  background-image:
+    radial-gradient(2.8px 3.9px at 36px 13px, #fff 0 12%, #ffc94d 35% 82%, transparent 100%),
+    radial-gradient(11px 11px at 36px 13px, rgb(255 201 77 / 0.5), transparent 70%);
+}
+.xmas-lights i:nth-child(3) {
+  --t: 1.9s;
+  --d: -1.4s;
+  background-image:
+    radial-gradient(2.8px 3.9px at 60px 13px, #fff 0 12%, #35d07f 35% 82%, transparent 100%),
+    radial-gradient(11px 11px at 60px 13px, rgb(53 208 127 / 0.5), transparent 70%);
+}
+.xmas-lights i:nth-child(4) {
+  --t: 2.7s;
+  --d: -0.4s;
+  background-image:
+    radial-gradient(2.8px 3.9px at 84px 10.5px, #fff 0 12%, #5cc8ff 35% 82%, transparent 100%),
+    radial-gradient(11px 11px at 84px 10.5px, rgb(92 200 255 / 0.5), transparent 70%);
+}
+@keyframes xmas-twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* The swan's Santa hat, over the crown of the wordmark. */
+.xmas-hat {
+  position: absolute;
+  left: 53.5%;
+  top: -15%;
+  width: 20%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+}
+
+/* Hero: the greeting above the headline. */
+.xmas-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.5rem;
+  min-height: 2.75rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid rgb(var(--gold) / 0.5);
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgb(var(--red) / 0.22), rgb(31 138 76 / 0.22));
+  padding: 0.45rem 1.1rem;
+  font-size: 0.875rem;
+  color: rgb(var(--ink));
+  animation: xmas-pill-in 800ms cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+  transition: border-color 300ms;
+}
+.xmas-pill:hover {
+  border-color: rgb(var(--gold));
+}
+@keyframes xmas-pill-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+/* Hero: baubles drop in on their strings, then swing. */
+.xmas-baubles {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  pointer-events: none;
+}
+.xmas-hang {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  translate: -50% 0;
+  animation: xmas-drop 1.4s cubic-bezier(0.34, 1.25, 0.64, 1) calc(0.5s + var(--i) * 0.12s) both;
+}
+.xmas-bauble {
+  display: block;
+  transform-origin: 50% 0;
+  animation: xmas-swing var(--sw) ease-in-out var(--sd) infinite alternate;
+}
+.xmas-string {
+  display: block;
+  width: 1px;
+  height: var(--len);
+  margin-inline: auto;
+  background: linear-gradient(rgb(255 255 255 / 0.12), rgb(241 207 122 / 0.75));
+}
+@media (min-width: 1024px) {
+  .xmas-hang {
+    width: var(--size-wide);
+  }
+  .xmas-string {
+    height: var(--len-wide);
+  }
+}
+@keyframes xmas-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -110%, 0);
+  }
+}
+@keyframes xmas-swing {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+/* Hero: snow lying along its bottom, just above the next section's edge. */
+.xmas-snowbank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2rem;
+  width: 100%;
+  height: 28px;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .xmas-snowbank {
+    height: 46px;
+  }
+}
+
+/* Santa's sleigh: small, high in the hero sky between the header's lights
+   and the greeting, crossing on a gentle climb, bobbing as it
+   flies, and tosses three gifts on each pass (Festive.jsx, GIFTS). One cycle
+   is the crossing plus a quiet spell; the gifts' delays are shares of it, so
+   they stay with the sleigh. Behind the hero's text and its baubles; every
+   piece moves by transform and opacity, and pauses with #top.is-away. */
+.xmas-sky {
+  --cycle: 14s;
+  --start: 2.4s;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.xmas-flight {
+  position: absolute;
+  left: 0;
+  top: 5.1rem;
+  width: 9.5rem;
+  transform: translate3d(-105%, 0, 0);
+  animation: xmas-fly var(--cycle) linear var(--start) infinite both;
+}
+@media (min-width: 768px) {
+  .xmas-sky {
+    --cycle: 20s;
+  }
+  .xmas-flight {
+    width: clamp(11rem, 13vw, 13rem);
+  }
+}
+@keyframes xmas-fly {
+  0% {
+    transform: translate3d(-105%, 0.25rem, 0);
+  }
+  64%,
+  100% {
+    transform: translate3d(calc(100vw + 5%), -0.5rem, 0);
+  }
+}
+.xmas-team {
+  position: relative;
+  display: block;
+  animation: xmas-bob 1.8s ease-in-out infinite alternate;
+}
+@keyframes xmas-bob {
+  from {
+    transform: translate3d(0, -4%, 0) rotate(-1.2deg);
+  }
+  to {
+    transform: translate3d(0, 4%, 0) rotate(0.8deg);
+  }
+}
+/* Gold dust streaming off the back of the sleigh. */
+.xmas-trail {
+  position: absolute;
+  right: 97%;
+  top: 70%;
+  width: 34%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 226 160 / 0.55));
+}
+.xmas-trail i {
+  position: absolute;
+  left: calc(var(--i) * 19% + 6%);
+  top: var(--y);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff3c4;
+  box-shadow: 0 0 6px 2px rgb(255 214 130 / 0.6);
+  animation: xmas-twinkle 0.9s ease-in-out calc(var(--i) * -0.27s) infinite alternate;
+}
+/* A gift leaves the sack, is tossed up and back, then tumbles down and
+   fades. It rides in the flight, so it keeps the sleigh's speed as it falls. */
+.xmas-gift {
+  position: absolute;
+  left: 8%;
+  top: 18%;
+  width: max(0.85rem, 7%);
+  opacity: 0;
+  animation: xmas-gift var(--cycle) linear calc(var(--start) + var(--cycle) * var(--at)) infinite both;
+}
+@keyframes xmas-gift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  1% {
+    opacity: 1;
+  }
+  4% {
+    transform: translate3d(-1.5rem, -1.75rem, 0) rotate(calc(var(--spin) * 60deg)) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  13% {
+    opacity: 1;
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: translate3d(-6rem, 55vh, 0) rotate(calc(var(--spin) * 340deg)) scale(1);
+  }
+}
+
+/* The offer section: green and red light on the night, a gold edge. */
+.xmas-band {
+  border-top-color: rgb(var(--gold) / 0.4);
+  background:
+    radial-gradient(70% 60% at 85% 35%, rgb(31 138 76 / 0.28), transparent 65%),
+    radial-gradient(60% 55% at 8% 95%, rgb(var(--red) / 0.26), transparent 65%),
+    rgb(var(--night));
+}
+.xmas-band-glow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--gold) / 0.9), transparent);
+}
+
+/* The tree: a photograph shot on black, its black baked out to transparency
+   (each pixel's brightness is its alpha), so it sits on the section's glows.
+   The mask fades its cut edges. The star's glow breathes and a few lights
+   catch (opacity and transform only). */
+.xmas-scene {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+  aspect-ratio: 3643 / 5082;
+}
+@media (min-width: 1024px) {
+  .xmas-scene {
+    max-width: 30rem;
+  }
+}
+.xmas-tree {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, #000 66%, transparent 97%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+    linear-gradient(to bottom, #000 66%, transparent 97%);
+  mask-composite: intersect;
+}
+.xmas-star-glow {
+  position: absolute;
+  left: 50.4%;
+  top: 7%;
+  width: 34%;
+  aspect-ratio: 1;
+  margin: -17% 0 0 -17%;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, rgb(255 226 160 / 0.3), rgb(255 200 110 / 0.08) 50%, transparent);
+  pointer-events: none;
+  animation: xmas-glow 3.2s ease-in-out infinite alternate;
+}
+@keyframes xmas-glow {
+  from {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+.xmas-glint {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle, #fff 0 8%, rgb(255 236 190 / 0.6) 22%, transparent 50%),
+    linear-gradient(90deg, transparent 0, rgb(255 244 214 / 0.9) 50%, transparent 100%) center / 100% 1.5px no-repeat,
+    linear-gradient(0deg, transparent 0, rgb(255 244 214 / 0.9) 50%, transparent 100%) center / 1.5px 100% no-repeat;
+  animation: xmas-glint var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes xmas-glint {
+  0%,
+  62%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Loops stop while their part of the page is off screen (Christmas.jsx, and
+   site-motion.js for the hero). */
+.is-away .xmas-bauble,
+.is-away .xmas-snow i,
+.is-away .xmas-flight,
+.is-away .xmas-team,
+.is-away .xmas-gift,
+.is-away .xmas-trail i,
+.is-away .xmas-glint,
+.is-away .xmas-star-glow {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-snow {
+    display: none;
+  }
+  .xmas-santa,
+  .xmas-offer[open] .xmas-card,
+  .xmas-offer[open]::backdrop,
+  .xmas-lights i,
+  .xmas-pill,
+  .xmas-hang,
+  .xmas-bauble,
+  .xmas-star-glow {
+    animation: none;
+  }
+  .xmas-glint,
+  .xmas-sky {
+    display: none;
   }
 }

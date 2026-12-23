@@ -20,7 +20,7 @@ export default function Contact() {
             <span className="block">Tell us what you’re building.</span>
             <span className="tone-2 block">We usually reply within a day.</span>
           </h2>
-          <p className="mt-4 max-w-[28rem] text-muted">
+          <p data-in className="mt-4 max-w-[28rem] text-muted">
             Share a few details about your project, or reach us directly. A person from our team in Devanahalli reads
             every enquiry.
           </p>
@@ -54,7 +54,7 @@ export default function Contact() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 flex items-start gap-3 text-[0.9375rem] text-muted">
+            <p data-in className="mt-5 flex items-start gap-3 text-[0.9375rem] text-muted">
               <MapPin size={18} aria-hidden="true" className="mt-1 shrink-0" />
               <a
                 href={COMPANY.mapHref}

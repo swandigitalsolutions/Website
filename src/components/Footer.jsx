@@ -1,6 +1,7 @@
 import { COMPANY, whatsappHref } from '../data/company'
 import { PUBLISHED_LIST } from '../data/service-list'
 import { Brand } from './Navbar'
+import { XmasGreeting } from './Festive'
 
 const COLUMNS = [
   { title: 'Services', links: PUBLISHED_LIST.map((s) => ({ label: s.name, href: `/services/${s.slug}/` })) },
@@ -41,6 +42,7 @@ export default function Footer() {
               Software and website development company in Devanahalli, Bengaluru, working with businesses across Karnataka
               and beyond.
             </p>
+            <XmasGreeting />
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>

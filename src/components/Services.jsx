@@ -22,7 +22,7 @@ export default function Services() {
           </p>
         </div>
 
-        <div data-stagger className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2 lg:grid-cols-3">
+        <div data-stagger="tilt" className="mt-14 grid gap-5 md:mt-20 md:grid-cols-2 lg:grid-cols-3">
           {SERVICE_AREAS.map((s) => {
             const Icon = ICONS[s.id]
             return (

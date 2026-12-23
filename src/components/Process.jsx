@@ -24,7 +24,7 @@ const STAGES = [
 /** Four stages. The giant numbers alternate sides and drift as you scroll. */
 export default function Process() {
   return (
-    <section id="process" data-tone="dark" className="panel band overflow-hidden">
+    <section id="process" data-tone="dark" className="panel band overflow-hidden supports-[overflow:clip]:overflow-clip">
       <div className="shell">
         <div className="mx-auto max-w-[44rem] text-center">
           <p className="kicker">Our process</p>

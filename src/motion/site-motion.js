@@ -1,21 +1,25 @@
 // All scroll motion. Works on finished HTML through data attributes, so the
 // sections it animates need no React in the browser:
 //   data-reveal="image"  wipes open once, when it enters
-//   data-split           heading lines rise out of a mask, once
-//   data-in              a block rises into place once ("right": slides in)
+//   data-split           heading words rise out of their line, tilting
+//                        upright, one after another, once (a phone: lines)
+//   data-read            (desktop) a paragraph's words brighten as it is
+//                        scrolled through; elsewhere it rises like data-in
+//   data-in              a block rises into place once ("right": slides in,
+//                        "scale": opens out; text also clears from a soft
+//                        blur on desktop)
 //   data-stagger         a list's items arrive one after another, once
+//                        ("tilt": they tip up into place; "fan": they close
+//                        in from a loose fan)
 //   data-grow            a feature card opens out as it comes in, once
 //   data-sweep           the before/after slider swings once to invite a drag
 //   .spot                cards light up where the pointer is
 // Smoothness first: entrances are CSS transitions (the browser runs them off
 // the main thread) started by one IntersectionObserver, so nothing here
 // measures the page on scroll. The process numbers and line are CSS
-// scroll-driven animations (index.css). GSAP is only used to split headings
-// into lines (ahead of time, while idle) and to swing the slider (desktop).
-import { gsap } from 'gsap'
-import { SplitText } from 'gsap/SplitText'
-
-gsap.registerPlugin(SplitText)
+// scroll-driven animations (index.css). GSAP is only used on a desktop, to
+// split headings into words and swing the slider (desktop-motion.js): a
+// phone never downloads it.
 
 export function initMotion() {
   const observers = []
@@ -28,6 +32,19 @@ export function initMotion() {
     const tops = els.map((el) => el.getBoundingClientRect().top)
     return els.filter((_, i) => tops[i] > fold)
   }
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  // The read-along paragraph needs scroll-driven animations and a desktop to
+  // spare the frames (index.css).
+  const scenes = fine && CSS.supports('animation-timeline: view()')
+  const reading = scenes
+  if (!reading) document.querySelectorAll('[data-read]').forEach((el) => el.setAttribute('data-in', ''))
+  // Every section reveals: the small label over each heading rises first, and
+  // the footer's columns arrive one after another like a list. (Not the
+  // copyright bar under them: at the very end of the page it can never
+  // scroll high enough to enter, so it would stay hidden.)
+  document.querySelectorAll('.panel .kicker:not([data-in])').forEach((el) => el.setAttribute('data-in', 'kicker'))
+  const footGrid = document.querySelector('footer .shell > .grid')
+  if (footGrid && !footGrid.hasAttribute('data-stagger')) footGrid.setAttribute('data-stagger', '')
   const images = pick('[data-reveal="image"]')
   const blocks = pick('[data-in], [data-grow]')
   const lists = pick('[data-stagger]')
@@ -37,7 +54,13 @@ export function initMotion() {
   images.forEach((el) => el.classList.add('will-reveal'))
   blocks.forEach((el) => el.classList.add('will-in'))
   lists.forEach((list) => {
-    ;[...list.children].forEach((child, i) => child.style.setProperty('--i', i))
+    const items = [...list.children]
+    const mid = (items.length - 1) / 2
+    items.forEach((child, i) => {
+      child.style.setProperty('--i', i)
+      // Place in the row, -1 (first) to 1 (last), for the fan-in.
+      child.style.setProperty('--r', mid ? ((i - mid) / mid).toFixed(2) : 0)
+    })
     list.classList.add('will-in')
   })
 
@@ -67,48 +90,48 @@ export function initMotion() {
   }
   if (window.matchMedia('(hover: hover)').matches) document.addEventListener('pointermove', onPointer, { passive: true })
 
-  // Headings: split into lines ahead of time, a few at a time while the
-  // browser is idle, so no split (a full measure of the text) ever lands in
-  // the middle of a scroll. Each line then rises out of its mask as a CSS
-  // transition when the heading enters: nothing runs on the main thread per
-  // frame. A heading reached before its turn simply shows.
-  const splits = []
-  const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  headings.forEach((el) => el.classList.add('will-split'))
-  const headingWatch = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return
-        const el = e.target
-        headingWatch.unobserve(el)
-        el.classList.remove('will-split')
-        el.classList.add('is-in')
-        // The warm light across the grey line repaints the text each frame:
-        // desktop only, where there is power to spare.
-        if (fine && el.classList.contains('is-split'))
-          el.querySelectorAll('.tone-2').forEach((t) => t.classList.add('is-lit'))
-      }),
-    { rootMargin: '0px 0px -10% 0px' },
-  )
-  const queue = [...headings]
-  let idleId = 0
-  const idle = window.requestIdleCallback || ((cb) => setTimeout(() => cb({ timeRemaining: () => 8 }), 50))
-  const cancelIdle = window.cancelIdleCallback || clearTimeout
-  const splitSome = (deadline) => {
-    while (queue.length && deadline.timeRemaining() > 4) {
-      const el = queue.shift()
-      if (el.classList.contains('is-in')) continue // already reached: leave it whole
-      const split = SplitText.create(el, { type: 'lines', mask: 'lines', linesClass: 'split-line' })
-      split.lines.forEach((line, i) => line.style.setProperty('--i', i))
-      el.classList.add('is-split')
-      el.classList.remove('will-split')
-      splits.push(split)
-    }
-    if (queue.length) idleId = idle(splitSome, { timeout: 1500 })
+  // Headings. Desktop: split into words ahead of time (desktop-motion.js,
+  // which brings GSAP) and each word rises when the heading enters; a heading
+  // reached before its turn simply shows. A phone splits nothing and loads no
+  // GSAP: the lines a heading is written in (its block spans) rise one after
+  // another, and a heading in one piece rises whole.
+  const lights = []
+  let stopDesktop
+  let stopped = false
+  if (fine) {
+    headings.forEach((el) => el.classList.add('will-split'))
+    const headingWatch = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return
+          const el = e.target
+          headingWatch.unobserve(el)
+          el.classList.remove('will-split')
+          el.classList.add('is-in')
+          // The warm light crosses the grey line once its words have landed
+          // (its text gradient needs them at rest).
+          if (el.classList.contains('is-split')) {
+            const words = el.querySelectorAll('.split-word').length
+            lights.push(
+              setTimeout(() => el.querySelectorAll('.tone-2').forEach((t) => t.classList.add('is-lit')), words * 70 + 500),
+            )
+          }
+        }),
+      { rootMargin: '0px 0px -10% 0px' },
+    )
+    headings.forEach((el) => headingWatch.observe(el))
+    observers.push(headingWatch)
+    const reads = reading ? [...document.querySelectorAll('[data-read]')] : []
+    import('./desktop-motion').then(({ initDesktopMotion }) => {
+      if (!stopped) stopDesktop = initDesktopMotion({ headings, reads })
+    })
+  } else {
+    headings.forEach((el) => {
+      ;[...el.children].forEach((line, i) => line.style.setProperty('--i', i))
+      el.classList.add('will-in')
+      enter.observe(el)
+    })
   }
-  idleId = idle(splitSome, { timeout: 1500 })
-  headings.forEach((el) => headingWatch.observe(el))
-  observers.push(headingWatch)
 
   // Looping hero animations stop once the hero is scrolled away.
   const hero = document.getElementById('top')
@@ -118,49 +141,11 @@ export function initMotion() {
     observers.push(heroWatch)
   }
 
-  // The before/after slider swings once on its own, to show it can be dragged.
-  // It is a React island, so the value goes through the input event React
-  // listens to. Stops at once if the visitor takes hold of it.
-  // Desktop only: on a phone each step re-renders the slider while the visitor
-  // is scrolling, and a thumb finds the handle without the hint.
-  const tweens = []
-  const sweepWatch = new IntersectionObserver(
-    (entries) =>
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return
-        sweepWatch.unobserve(e.target)
-        const input = e.target.querySelector('input[type="range"]')
-        if (!input) return
-        const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set
-        const state = { v: Number(input.value) }
-        let last = state.v
-        const tl = gsap.timeline({
-          delay: 0.4,
-          onUpdate: () => {
-            const v = Math.round(state.v)
-            if (v === last) return
-            last = v
-            setValue.call(input, String(v))
-            input.dispatchEvent(new Event('input', { bubbles: true }))
-          },
-        })
-        tl.to(state, { v: 82, duration: 1.1, ease: 'power2.inOut' })
-          .to(state, { v: 22, duration: 1.4, ease: 'power2.inOut' })
-          .to(state, { v: 50, duration: 1, ease: 'power2.inOut' })
-        tweens.push(tl)
-        e.target.addEventListener('pointerdown', () => tl.kill(), { once: true })
-        input.addEventListener('keydown', () => tl.kill(), { once: true })
-      }),
-    { threshold: 0.6 },
-  )
-  if (fine) document.querySelectorAll('[data-sweep]').forEach((el) => sweepWatch.observe(el))
-  observers.push(sweepWatch)
-
   return () => {
+    stopped = true
     document.removeEventListener('pointermove', onPointer)
     observers.forEach((o) => o.disconnect())
-    cancelIdle(idleId)
-    tweens.forEach((t) => t.kill())
-    splits.forEach((s) => s.revert())
+    lights.forEach((t) => clearTimeout(t))
+    stopDesktop?.()
   }
 }

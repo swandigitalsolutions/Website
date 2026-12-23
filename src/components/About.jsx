@@ -8,7 +8,7 @@ const FACTS = [
 
 export default function About() {
   return (
-    <section id="about" data-tone="dark" className="panel band overflow-hidden">
+    <section id="about" data-tone="dark" className="panel band overflow-hidden supports-[overflow:clip]:overflow-clip">
       <div aria-hidden="true" className="glow -left-[24rem] -top-[10rem] opacity-50" />
       <div className="shell relative">
         <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
@@ -20,7 +20,7 @@ export default function About() {
             </h2>
           </div>
           <div data-in className="grid gap-5 text-lead lg:col-span-6 lg:pt-12">
-            <p>
+            <p data-read>
               Swan Digital Solutions is a technology and digital solutions company based in Devanahalli, Bengaluru. We
               build websites, business software and AI solutions, and help the businesses behind them get found and grow.
             </p>
@@ -35,7 +35,7 @@ export default function About() {
           </div>
         </div>
 
-        <ul data-stagger className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3">
+        <ul data-stagger="tilt" className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3">
           {FACTS.map((f) => (
             <li key={f.title} className="card spot p-6 md:p-8">
               <h3 className="text-subhead">{f.title}</h3>

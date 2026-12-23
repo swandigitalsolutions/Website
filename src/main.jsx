@@ -1,8 +1,12 @@
 import React, { startTransition } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { EAGER_ISLANDS, ISLANDS } from './islands'
-import { startChat, startMotion } from './motion/start'
+import { startChat, startChristmas, startMotion } from './motion/start'
+import { applySeason } from './lib/season'
 import './index.css'
+
+// Christmas layer in season, by the visitor's own date (lib/season.js).
+if (applySeason()) startChristmas((el, Christmas) => createRoot(el).render(<Christmas />))
 
 // Start one section: load only its code, then make its existing HTML interactive.
 function start(el) {

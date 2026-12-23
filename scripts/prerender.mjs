@@ -7,6 +7,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { LEGAL_PAGES } from '../src/data/legal.js'
+import { ENDS, STARTS } from '../src/lib/season.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -17,6 +18,14 @@ const LOADER = `(function(){var a=document.currentScript.dataset.app,d=0;functio
 const loaderHash = `'sha256-${createHash('sha256').update(LOADER).digest('base64')}'`
 if (!fs.readFileSync(path.join(root, 'vercel.json'), 'utf8').includes(loaderHash)) {
   throw new Error(`The page loader changed. Put ${loaderHash} in the script-src of vercel.json.`)
+}
+
+// Turns the Christmas theme on before the first paint, in season by the
+// visitor's own date (same rule as lib/season.js; ?festive=1/0 previews).
+const SEASON = `(function(){var d=new Date(),m=d.getMonth(),t=d.getDate(),q=/[?&]festive=([01])/.exec(location.search),on=q?q[1]==='1':(m===${STARTS.month}&&t>=${STARTS.day})||(m===${ENDS.month}&&t<=${ENDS.day});if(on)document.documentElement.classList.add('is-festive')})()`
+const seasonHash = `'sha256-${createHash('sha256').update(SEASON).digest('base64')}'`
+if (!fs.readFileSync(path.join(root, 'vercel.json'), 'utf8').includes(seasonHash)) {
+  throw new Error(`The season script changed. Put ${seasonHash} in the script-src of vercel.json.`)
 }
 
 function bake(file, slug, legal = false) {
@@ -33,6 +42,7 @@ function bake(file, slug, legal = false) {
       /<script type="module"[^>]*src="(\/assets\/[^"]+\.js)"[^>]*><\/script>/,
       (_, src) => `<script data-app="${src}">${LOADER}</script>`,
     )
+    .replace('</head>', () => `<script>${SEASON}</script></head>`)
   const marker = legal
     ? `<div id="root" data-legal="${slug}"></div>`
     : slug ? `<div id="root" data-service="${slug}"></div>` : '<div id="root"></div>'

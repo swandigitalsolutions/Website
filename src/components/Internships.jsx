@@ -24,7 +24,7 @@ export default function Internships() {
   return (
     <section id="internships" data-tone="dark" className="panel band">
       <div className="shell">
-        <p className="text-lead text-muted">Swan Industry Internship Programme, our industry-academia initiative</p>
+        <p data-in className="text-lead text-muted">Swan Industry Internship Programme, our industry-academia initiative</p>
 
         <div data-in className="mt-8 grid gap-12 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-6">
@@ -105,7 +105,7 @@ export default function Internships() {
           ))}
         </ul>
 
-        <div className="mt-12 border-b border-line/25">
+        <div data-in className="mt-12 border-b border-line/25">
           <Disclosure title="Where interns work">
             <ul className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
               {DOMAINS.map((d) => (

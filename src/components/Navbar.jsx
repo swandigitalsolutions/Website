@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { COMPANY, whatsappHref } from '../data/company'
+import { XmasHat, XmasLights } from './Festive'
 
 const LINKS = [
   { label: 'Home', id: 'top' },
@@ -66,6 +67,7 @@ export default function Navbar({ localIds = ALL_IDS }) {
         className={`fixed inset-x-0 top-0 z-50 border-b text-ink transition-[background-color,border-color,color] duration-500 ${surface}`}
       >
         <span aria-hidden="true" className="progress absolute inset-x-0 -bottom-px h-[2px] bg-red" />
+        <XmasLights />
         <div className="shell flex h-[4.25rem] items-center justify-between gap-3 sm:gap-6">
           <Brand href={localIds.includes('services') ? '#top' : '/'} />
 
@@ -152,8 +154,12 @@ export function Brand({ href = '/', ...rest }) {
   return (
     <a href={href} {...rest} className="brand flex min-h-[2.75rem] shrink-0 items-center gap-2.5 sm:gap-3">
       {/* The Swan wordmark: white on dark surfaces, black on light ones (index.css). */}
-      <img src="/swan-logo-light.webp" alt="Swan" width="480" height="317" className="brand-on-dark h-11 w-auto sm:h-14" />
-      <img src="/swan-logo-dark.webp" alt="" width="480" height="317" className="brand-on-light h-11 w-auto sm:h-14" />
+      <span className="relative shrink-0">
+        <img src="/swan-logo-light.webp" alt="Swan" width="480" height="317" className="brand-on-dark h-11 w-auto sm:h-14" />
+        <img src="/swan-logo-dark.webp" alt="" width="480" height="317" className="brand-on-light h-11 w-auto sm:h-14" />
+        {/* in season the swan wears a Santa hat over its crown */}
+        <XmasHat />
+      </span>
       <span className="border-l border-line/30 pl-2.5 max-[399px]:hidden text-[0.5625rem] font-medium uppercase leading-[1.35] tracking-[0.14em] opacity-80 sm:pl-3 sm:text-[0.625rem] sm:tracking-[0.2em]">
         Digital
         <br />

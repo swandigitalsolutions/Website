@@ -1,5 +1,6 @@
 import { ArrowRight, Bot, Code2, Megaphone, MonitorSmartphone } from 'lucide-react'
 import { PROJECTS } from '../data/projects'
+import { XmasBaubles, XmasHeroPill, XmasSleigh, XmasSnow, XmasSnowbank } from './Festive'
 
 // One tap from the hero to the enquiry form with the service already chosen
 // (src/motion/hero-type.js hands the choice to EnquiryForm).
@@ -68,8 +69,11 @@ export default function Hero() {
     <section id="top" data-tone="dark" className="relative flex min-h-svh flex-col overflow-hidden bg-night text-center">
       <div aria-hidden="true" className="glow -right-[14rem] top-[6%] md:-right-[10rem]" />
       <div aria-hidden="true" className="glow -bottom-[20rem] -left-[14rem] [animation-delay:-9s]" />
+      <XmasSleigh />
+      <XmasBaubles />
 
       <div className="shell relative flex flex-1 flex-col items-center justify-center pb-16 pt-32 md:pb-20">
+        <XmasHeroPill />
         <p className="hero-rise kicker" style={{ '--i': 0 }}>
           Websites, software and AI, built in Devanahalli, Bengaluru
         </p>
@@ -128,6 +132,8 @@ export default function Hero() {
           </ul>
         </div>
       </div>
+      <XmasSnow />
+      <XmasSnowbank />
     </section>
   )
 }

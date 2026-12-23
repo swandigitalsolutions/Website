@@ -17,6 +17,7 @@ export default {
         faint: token('faint'),
         line: token('line'),
         red: { DEFAULT: token('red'), deep: token('red-deep') },
+        gold: token('gold'), // the crown in the logo; festive season accents
       },
       fontFamily: { sans: ['"Swan Sans"', '"Swan Sans Fallback"', 'system-ui', 'sans-serif'] },
       fontSize: {
