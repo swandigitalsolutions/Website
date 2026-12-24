@@ -11,8 +11,7 @@ const FOUNDER = {
 
 // Each lead and the specialists who report to them. A specialist with a
 // `name` gets the lead's look: initials, name, then role. A seat without one
-// shows its role and icon until the real person's name is given (no made-up
-// names on the live site).
+// shows its role and icon instead.
 const BRANCHES = [
   {
     id: 'software',
@@ -20,9 +19,9 @@ const BRANCHES = [
     lead: { name: 'Yaswanth Kumar', initials: 'YK', role: 'Software Development Lead' },
     members: [
       { name: 'Karthik', role: 'Frontend Developer', about: 'Fast, responsive websites and web apps.', Icon: MonitorSmartphone },
-      { role: 'Backend Developer', about: 'APIs, databases and the logic behind your software.', Icon: Server },
-      { role: 'Mobile App Developer', about: 'Android and iOS apps for customers and staff.', Icon: Smartphone },
-      { role: 'QA & Testing Engineer', about: 'Tests every release on real devices before it goes live.', Icon: ShieldCheck },
+      { name: 'Darshan', role: 'Backend Developer', about: 'APIs, databases and the logic behind your software.', Icon: Server },
+      { name: 'Chethan', role: 'Mobile App Developer', about: 'Android and iOS apps for customers and staff.', Icon: Smartphone },
+      { name: 'Nandini', role: 'QA & Testing Engineer', about: 'Tests every release on real devices before it goes live.', Icon: ShieldCheck },
     ],
   },
   {
@@ -32,8 +31,8 @@ const BRANCHES = [
     members: [
       { name: 'Vandhana', role: 'SEO Specialist', about: 'Gets you found on Google Search and Maps.', Icon: Search },
       { name: 'Ramya', role: 'Performance Marketer', about: 'Plans and runs Meta and Google ad campaigns.', Icon: Megaphone },
-      { role: 'Social Media Manager', about: 'Plans, posts and grows your social pages.', Icon: Share2 },
-      { role: 'Content Designer', about: 'Writes the copy and designs the creatives.', Icon: PenTool },
+      { name: 'Shreyas', role: 'Social Media Manager', about: 'Plans, posts and grows your social pages.', Icon: Share2 },
+      { name: 'Bhoomika', role: 'Content Designer', about: 'Writes the copy and designs the creatives.', Icon: PenTool },
     ],
   },
 ]
