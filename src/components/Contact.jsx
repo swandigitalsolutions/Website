@@ -26,9 +26,10 @@ export default function Contact() {
           </p>
 
           <address className="mt-7 not-italic">
-            <ul data-stagger className="border-t border-white/10">
+            {/* rows slide in as the line above each draws across (index.css) */}
+            <ul data-stagger="rule" className="rule-end [--rule:rgb(255_255_255/0.1)]">
               {CHANNELS.map(({ Icon, ...c }) => (
-                <li key={c.label} className="border-b border-white/10">
+                <li key={c.label}>
                   <a
                     href={c.href}
                     {...(c.external ? { target: '_blank', rel: 'noreferrer' } : {})}
@@ -36,7 +37,7 @@ export default function Contact() {
                   >
                     <span
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red/15 text-red transition-colors duration-300 group-hover:bg-red group-hover:text-white"
+                      className="avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red/15 text-red transition-colors duration-300 group-hover:bg-red group-hover:text-white"
                     >
                       <Icon size={18} />
                     </span>

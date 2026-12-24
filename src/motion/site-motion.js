@@ -6,11 +6,16 @@
 //   data-read            (desktop) a paragraph's words brighten as it is
 //                        scrolled through; elsewhere it rises like data-in
 //   data-in              a block rises into place once ("right": slides in,
-//                        "scale": opens out; text also clears from a soft
-//                        blur on desktop)
+//                        "scale": opens out; "step": a process number flips
+//                        up and its text slides in; text also clears from a
+//                        soft blur on desktop)
 //   data-stagger         a list's items arrive one after another, once
 //                        ("tilt": they tip up into place; "fan": they close
-//                        in from a loose fan)
+//                        in from a loose fan; "rule": rows slide in as the
+//                        line above each draws across)
+//   data-draw            (team chart) a connector grows once the card before
+//                        it has arrived
+//   .spot-icon, .avatar  pop into their card just after it lands
 //   data-grow            a feature card opens out as it comes in, once
 //   data-sweep           the before/after slider swings once to invite a drag
 //   .spot                cards light up where the pointer is

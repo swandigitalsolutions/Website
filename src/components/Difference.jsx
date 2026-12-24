@@ -24,7 +24,8 @@ export default function Difference() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
+          {/* its lines rise one after another once the card has opened */}
+          <div data-stagger className="flex flex-col justify-center p-6 [--lag:250ms] sm:p-10 lg:p-14">
             <p className="text-[0.9375rem] text-muted">{TILE_DEMO.category}</p>
             <h3 className="mt-2 text-heading">
               {TILE_DEMO.title}: {TILE_DEMO.product}

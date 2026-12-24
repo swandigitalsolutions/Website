@@ -67,9 +67,10 @@ export default function Internships() {
             {audience === 'student' ? (
               <>
                 <h3 className="text-subhead font-[560]">From registration to a role</h3>
-                <ol className="mt-5">
+                {/* each stage slides in as the line above it draws (index.css) */}
+                <ol data-stagger="rule" className="mt-5">
                   {JOURNEY.map((s, i) => (
-                    <li key={s.title} className="grid grid-cols-[2.5rem_1fr] border-t border-line/20 py-3.5">
+                    <li key={s.title} className="grid grid-cols-[2.5rem_1fr] py-3.5">
                       <span className="text-muted tabular-nums">{i + 1}</span>
                       <p>
                         <span className="font-medium">{s.title}</span>
@@ -82,9 +83,9 @@ export default function Internships() {
             ) : (
               <>
                 <h3 className="text-subhead font-[560]">What your company gains</h3>
-                <ul className="mt-5">
+                <ul data-stagger="rule" className="mt-5">
                   {COMPANY_BENEFITS.map((b) => (
-                    <li key={b.title} className="border-t border-line/20 py-3.5">
+                    <li key={b.title} className="py-3.5">
                       <span className="font-medium">{b.title}</span>
                       <span className="block text-[0.9375rem] text-muted">{b.desc}</span>
                     </li>

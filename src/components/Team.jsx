@@ -65,16 +65,22 @@ export default function Team() {
           </p>
         </div>
 
-        <ol aria-label="How the Swan team is organised" className="mt-14 md:mt-20">
+        {/* The chart draws itself as it comes in: each connector (data-draw)
+            grows once the card before it has arrived (index.css, team-chart). */}
+        <ol aria-label="How the Swan team is organised" className="team-chart mt-14 md:mt-20">
           <li>
             <Founder />
 
             {/* stem from the founder down to the leads */}
-            <span aria-hidden="true" className={`ml-6 block h-8 w-px md:mx-auto md:h-12 ${line}`} />
+            <span aria-hidden="true" data-draw className={`ml-6 block h-8 w-px [--d:400ms] md:mx-auto md:h-12 ${line}`} />
 
             <ul className="relative ml-6 grid gap-10 pl-5 md:ml-0 md:grid-cols-2 md:gap-8 md:pl-0">
               {/* the bar the two branches hang from (wider screens) */}
-              <span aria-hidden="true" className={`absolute left-1/4 right-1/4 top-0 hidden h-px md:block ${line}`} />
+              <span
+                aria-hidden="true"
+                data-draw="bar"
+                className={`absolute left-1/4 right-1/4 top-0 hidden h-px [--d:850ms] md:block ${line}`}
+              />
               {BRANCHES.map((b) => (
                 <Branch key={b.id} branch={b} />
               ))}
@@ -89,7 +95,7 @@ export default function Team() {
 function Founder() {
   const p = FOUNDER
   return (
-    <article className="group card mx-auto flex max-w-[36rem] items-center gap-4 p-3 sm:gap-6">
+    <article data-in="scale" className="group card mx-auto flex max-w-[36rem] items-center gap-4 p-3 sm:gap-6">
       <div data-reveal="image" className="aspect-[4/5] w-28 shrink-0 overflow-hidden rounded-[1.1rem] sm:w-40">
         <img
           src={p.image}
@@ -115,16 +121,11 @@ function Founder() {
 function Branch({ branch }) {
   const { lead, members, team } = branch
   return (
-    <li className={`relative md:pt-10 md:before:hidden ${rail}`}>
-      {/* phones: tick from the rail to the lead */}
-      <span aria-hidden="true" className={`absolute -left-5 top-9 h-px w-5 md:hidden ${line}`} />
-      {/* wider screens: drop from the bar to the lead */}
-      <span aria-hidden="true" className={`absolute left-1/2 top-0 hidden h-10 w-px md:block ${line}`} />
-
+    <li className={`team-branch relative md:pt-10 md:before:hidden ${rail}`}>
       <div data-in className="card spot relative mx-auto flex max-w-[26rem] items-center gap-4 p-4 md:p-5">
         <span
           aria-hidden="true"
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red to-red-deep text-[1.0625rem] font-bold tracking-[-0.02em] text-white shadow-[0_0_0_4px_rgb(var(--coal)),0_0_0_5px_rgb(var(--gold)/0.55)]"
+          className="avatar flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red to-red-deep text-[1.0625rem] font-bold tracking-[-0.02em] text-white shadow-[0_0_0_4px_rgb(var(--coal)),0_0_0_5px_rgb(var(--gold)/0.55)]"
         >
           {lead.initials}
         </span>
@@ -135,8 +136,15 @@ function Branch({ branch }) {
         </div>
       </div>
 
+      {/* The lines into the lead's card come after it in the markup (they are
+          placed absolutely, so nothing moves): they draw as the card arrives. */}
+      {/* phones: tick from the rail to the lead */}
+      <span aria-hidden="true" data-draw="across" className={`absolute -left-5 top-9 h-px w-5 [--d:150ms] md:hidden ${line}`} />
+      {/* wider screens: drop from the bar to the lead */}
+      <span aria-hidden="true" data-draw className={`absolute left-1/2 top-0 hidden h-10 w-px md:block ${line}`} />
+
       {/* stem from the lead to the team */}
-      <span aria-hidden="true" className={`ml-6 block h-5 w-px md:mx-auto md:h-8 ${line}`} />
+      <span aria-hidden="true" data-draw className={`ml-6 block h-5 w-px [--d:500ms] md:mx-auto md:h-8 ${line}`} />
 
       <ul
         data-stagger
@@ -187,7 +195,7 @@ function Initials({ name }) {
   return (
     <span
       aria-hidden="true"
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red to-red-deep text-[0.9375rem] font-bold tracking-[-0.02em] text-white shadow-[0_0_0_3px_rgb(var(--coal)),0_0_0_4px_rgb(var(--gold)/0.55)]"
+      className="avatar flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red to-red-deep text-[0.9375rem] font-bold tracking-[-0.02em] text-white shadow-[0_0_0_3px_rgb(var(--coal)),0_0_0_4px_rgb(var(--gold)/0.55)]"
     >
       {initials}
     </span>

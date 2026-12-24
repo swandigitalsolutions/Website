@@ -39,17 +39,20 @@ export default function Process() {
             <span data-progress />
           </span>
           {STAGES.map((s, i) => (
-            <li key={s.title} className="grid items-center gap-4 md:grid-cols-2 md:gap-12">
+            <li key={s.title} data-in="step" className="grid items-center gap-4 md:grid-cols-2 md:gap-12">
+              {/* the number flips up as the step arrives (index.css, data-in="step");
+                  the outer span drifts with the scroll on a desktop */}
               <span
                 aria-hidden="true"
                 data-step
-                className={`step-number block text-[clamp(7rem,4rem+14vw,15rem)] font-extrabold leading-[0.8] tracking-[-0.06em] tabular-nums ${
+                className={`block text-[clamp(7rem,4rem+14vw,15rem)] font-extrabold leading-[0.8] tracking-[-0.06em] tabular-nums ${
                   i % 2 ? 'md:order-last md:text-left' : 'md:text-right'
                 }`}
               >
-                {i + 1}
+                <span className="step-number inline-block">{i + 1}</span>
               </span>
-              <div data-in className={i % 2 ? 'md:text-right' : ''}>
+              {/* the text slides in toward the line, from the side it sits on */}
+              <div className={`step-text ${i % 2 ? 'md:text-right [--from:-3rem]' : ''}`}>
                 <h3 className="text-heading">
                   <span className="sr-only">Step {i + 1}: </span>
                   {s.title}

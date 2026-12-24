@@ -678,14 +678,17 @@
 .is-in[data-grow] {
   transition-duration: 1100ms, 1300ms;
 }
-/* Items arrive 110ms apart; the hover effects (.spot) keep their own timing. */
+/* Items arrive 110ms apart, after the list's --lag if it has one; the hover
+   effects (.spot, .btn) keep their own timing. */
 .is-in[data-stagger] > * {
   transition:
-    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 110ms),
-    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 110ms),
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--lag, 0ms) + var(--i, 0) * 110ms),
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--lag, 0ms) + var(--i, 0) * 110ms),
     translate 600ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 400ms,
-    box-shadow 600ms;
+    box-shadow 600ms,
+    background-color 250ms,
+    color 250ms;
 }
 .will-split {
   visibility: hidden;
@@ -1237,6 +1240,137 @@
   .will-in:not(.is-in)[data-stagger='fan'] > * {
     transform: translate3d(calc(var(--r, 0) * 14%), 6rem, 0) rotate(calc(var(--r, 0) * 5deg)) scale(0.92);
   }
+}
+
+/* ---------- Section reveals, each fitted to its content (site-motion.js) ----
+   Same rules as the entrances above: one-off CSS transitions of transform and
+   opacity, started by the one IntersectionObserver, start states only while
+   .will-in has not become .is-in. Nothing follows the scroll, so a phone pays
+   for a few short transitions and nothing per frame.
+   - icons and initials pop into their card just after it lands;
+   - data-stagger="rule": rows slide in as the line above each draws across;
+   - data-in="step": a process step's number flips up and its text slides in
+     toward the line;
+   - the team chart draws its connectors from the founder down. */
+
+/* Icons and initials pop in, turning upright. Individual scale and rotate, so
+   the card hover's transform (.spot:hover .spot-icon) still composes. */
+.will-in:not(.is-in) :is(.spot-icon, .avatar) {
+  opacity: 0;
+  scale: 0.4;
+  rotate: -24deg;
+}
+.is-in:is([data-in], [data-stagger]) :is(.spot-icon, .avatar) {
+  --pop: calc(var(--lag, 0ms) + var(--i, 0) * 110ms + 380ms);
+  transition:
+    opacity 450ms cubic-bezier(0.22, 1, 0.36, 1) var(--pop),
+    scale 900ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--pop),
+    rotate 900ms cubic-bezier(0.22, 1, 0.36, 1) var(--pop),
+    transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 400ms,
+    color 400ms;
+}
+
+/* Ruled rows (data-stagger="rule"): each row carries the line above it, and
+   with .rule-end the last row the line below it too. Without JavaScript the
+   lines simply show. */
+[data-stagger='rule'] > * {
+  position: relative;
+}
+[data-stagger='rule'] > *::before,
+[data-stagger='rule'].rule-end > :last-child::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  background: var(--rule, rgb(var(--line) / 0.2));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+[data-stagger='rule'].rule-end > :last-child::after {
+  top: auto;
+  bottom: 0;
+}
+.will-in:not(.is-in)[data-stagger='rule'] > * {
+  transform: translate3d(-1.25rem, 0, 0);
+}
+.will-in:not(.is-in)[data-stagger='rule'] > *::before,
+.will-in:not(.is-in)[data-stagger='rule'].rule-end > :last-child::after {
+  transform: scaleX(0);
+}
+.is-in[data-stagger='rule'] > *::before,
+.is-in[data-stagger='rule'].rule-end > :last-child::after {
+  transition: transform 1100ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--lag, 0ms) + var(--i, 0) * 110ms);
+}
+
+/* Process steps (data-in="step"): the row itself stays put; its number stands
+   up from lying back, and its text slides in toward the centre line (on a
+   phone it rises). The number's outer span drifts with the scroll on a
+   desktop, so the flip is on the inner one. */
+.will-in[data-in='step'] {
+  opacity: 1;
+  transform: none;
+}
+.step-number {
+  transform-origin: 50% 100%;
+}
+.will-in:not(.is-in)[data-in='step'] .step-number {
+  opacity: 0;
+  transform: perspective(900px) translate3d(0, 18%, 0) rotateX(70deg);
+}
+.will-in:not(.is-in)[data-in='step'] .step-text {
+  opacity: 0;
+  transform: translate3d(0, 1.5rem, 0);
+}
+@media (min-width: 768px) {
+  .will-in:not(.is-in)[data-in='step'] .step-text {
+    transform: translate3d(var(--from, 3rem), 0, 0);
+  }
+}
+.is-in[data-in='step'] .step-number {
+  transition:
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-in[data-in='step'] .step-text {
+  transition:
+    opacity 900ms cubic-bezier(0.22, 1, 0.36, 1) 180ms,
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1) 180ms;
+}
+
+/* Team chart: a connector (data-draw) grows out of the card before it, once
+   that card has arrived, after its own --d. Down by default; "across" from
+   the left; "bar" out from the middle. The phone rail down the leads (the
+   branch's ::before) draws as its lead arrives. */
+.team-chart [data-draw] {
+  --undrawn: scaleY(0);
+  transform-origin: 50% 0;
+}
+.team-chart [data-draw='across'] {
+  --undrawn: scaleX(0);
+  transform-origin: 0 50%;
+}
+.team-chart [data-draw='bar'] {
+  --undrawn: scaleX(0);
+  transform-origin: 50% 50%;
+}
+.team-chart .will-in:not(.is-in) ~ [data-draw],
+.team-chart .will-in:not(.is-in) ~ ul > [data-draw] {
+  transform: var(--undrawn);
+}
+.team-chart .is-in ~ [data-draw],
+.team-chart .is-in ~ ul > [data-draw] {
+  transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1) var(--d, 0ms);
+}
+.team-branch::before {
+  transform-origin: 50% 0;
+}
+.team-branch:has(> [data-in].will-in:not(.is-in))::before {
+  transform: scaleY(0);
+}
+.team-branch:has(> [data-in].is-in)::before {
+  transition: transform 1100ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 /* ---------- Christmas layer (Christmas.jsx, in season only) -----------------
