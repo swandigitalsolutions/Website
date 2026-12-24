@@ -75,7 +75,7 @@ export default function Hero() {
       <div className="shell relative flex flex-1 flex-col items-center justify-center pb-16 pt-32 md:pb-20">
         <XmasHeroPill />
         <p className="hero-rise kicker" style={{ '--i': 0 }}>
-          Websites, software and AI, built in Devanahalli, Bengaluru
+          Website design & software company in Devanahalli, Bengaluru
         </p>
         {/* Word by word: each rises in turn, and the three special words play
             their effect as they land (timings in index.css, .rw and .ht-*). */}

@@ -39,7 +39,7 @@ export default function Footer() {
           <div className="sm:col-span-3 lg:col-span-1">
             <Brand />
             <p className="mt-5 max-w-[22rem] text-[0.9375rem] text-muted">
-              Software and website development company in Devanahalli, Bengaluru, working with businesses across Karnataka
+              Website design and software development company in Devanahalli, Bengaluru, working with businesses across Karnataka
               and beyond.
             </p>
             <XmasGreeting />

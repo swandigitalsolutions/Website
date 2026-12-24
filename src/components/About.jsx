@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react'
 
 const FACTS = [
-  { title: 'Devanahalli, Bengaluru', text: 'Our base. We work with businesses across Bengaluru and Karnataka, and remotely beyond.' },
+  { title: 'Devanahalli, Bengaluru', text: 'Our base, near Kempegowda International Airport. We work with businesses across Devanahalli, Bengaluru and Karnataka, and remotely beyond.' },
   { title: 'One team, start to finish', text: 'Websites, software, AI and marketing are planned, built and supported by the same people.' },
   { title: 'We stay after launch', text: 'Maintenance, updates and improvements, so what we build keeps earning its place.' },
 ]
@@ -21,8 +21,8 @@ export default function About() {
           </div>
           <div data-in className="grid gap-5 text-lead lg:col-span-6 lg:pt-12">
             <p data-read>
-              Swan Digital Solutions is a technology and digital solutions company based in Devanahalli, Bengaluru. We
-              build websites, business software and AI solutions, and help the businesses behind them get found and grow.
+              Swan Digital Solutions is a website design and software development company based in Devanahalli,
+              Bengaluru. We build websites, business software and AI solutions, and help the businesses behind them get found and grow.
             </p>
             <p className="text-muted">
               Our first conversations are about your customers, your team and the work that slows you down. Design and

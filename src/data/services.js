@@ -17,12 +17,12 @@ const CONTENT = [
   {
     slug: 'website-development',
     art: 'web',
-    title: 'Website Development Company in Bangalore | Swan Digital Solutions',
+    title: 'Website Design Company in Devanahalli, Bangalore | Swan Digital',
     description:
-      'Website development company in Devanahalli, Bengaluru. Swan Digital Solutions designs and builds fast, modern business websites that turn visitors into customers.',
-    h1: 'Website development company in Bengaluru',
+      'Website designers and developers in Devanahalli, Bengaluru. Swan Digital Solutions designs and builds fast, modern business websites that turn visitors into customers.',
+    h1: 'Website design & development company in Devanahalli',
     intro:
-      'Swan Digital Solutions designs and builds fast, modern websites that represent your brand and turn visitors into customers. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore), and with clients further away remotely.',
+      'Swan Digital Solutions is a website design and development company in Devanahalli. We design and build fast, modern websites that represent your brand and turn visitors into customers, for businesses across Devanahalli, the airport area and Bengaluru (Bangalore), and for clients further away remotely.',
     featuresHeading: 'Websites built around your business',
     features: [
       { title: 'Business websites', desc: 'Fast, modern websites built to represent your brand and convert visitors into customers.' },
@@ -34,6 +34,10 @@ const CONTENT = [
     ],
     related: ['GB Reality', 'KMG Stones', 'Next Level Family Restaurant', 'VYBORA Dance Club', 'Pranagni'],
     faqs: [
+      {
+        q: 'Are you a website design company in Devanahalli?',
+        a: 'Yes. Swan Digital Solutions is a website design and development company based in Devanahalli, Bengaluru. Our work includes the website for GB Reality, a real estate firm in Devanahalli.',
+      },
       {
         q: 'Do you work with businesses outside Devanahalli?',
         a: 'Yes. We are based in Devanahalli, serve businesses in Bengaluru, and work with clients elsewhere remotely.',
@@ -55,12 +59,12 @@ const CONTENT = [
   {
     slug: 'software-development',
     art: 'software',
-    title: 'Software Development Company in Bangalore | Swan Digital Solutions',
+    title: 'Software Development Company in Devanahalli, Bangalore | Swan Digital',
     description:
       'Software development company in Devanahalli, Bengaluru, building custom web applications, ERP and business software, and school management systems.',
-    h1: 'Software development company in Bengaluru',
+    h1: 'Software development company in Devanahalli',
     intro:
-      'From custom web applications to business management software and school management systems, Swan Digital Solutions builds software engineered around your exact workflow — not a template. We are based in Devanahalli and work with organisations across Devanahalli and Bengaluru (Bangalore).',
+      'From custom web applications to business management software and school management systems, Swan Digital Solutions builds software engineered around your exact workflow — not a template. We are a software company based in Devanahalli and work with organisations across Devanahalli and Bengaluru (Bangalore).',
     featuresHeading: 'Software shaped around how you work',
     features: [
       { title: 'Custom web applications', desc: 'Tailored web apps engineered around your exact workflow, not a template.' },
@@ -71,6 +75,10 @@ const CONTENT = [
     ],
     related: [],
     faqs: [
+      {
+        q: 'Are you a software company in Devanahalli?',
+        a: 'Yes. Swan Digital Solutions is a software development company based in Devanahalli, Bengaluru, building custom web applications, ERP portals and school management systems.',
+      },
       {
         q: 'What kind of software do you build?',
         a: 'Custom web applications, business management software such as ERP portals, and school management systems. Our work includes an ERP portal for stone businesses and a school portal with separate Admin, Teacher and Parent sign-ins.',
@@ -92,10 +100,10 @@ const CONTENT = [
   {
     slug: 'school-management-software',
     art: 'software',
-    title: 'School Management Software in Bangalore | Swan Digital Solutions',
+    title: 'School Management Software in Devanahalli, Bangalore | Swan Digital',
     description:
       'School management software for admissions, attendance, fees and parent communication, built by Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: 'School management software in Bengaluru',
+    h1: 'School management software in Devanahalli',
     intro:
       'Swan Digital Solutions builds school management systems that bring admissions, attendance, fees and communication into one platform. We are based in Devanahalli and work with schools and institutes across Devanahalli and Bengaluru (Bangalore).',
     featuresHeading: 'One system for your whole school',
@@ -125,10 +133,10 @@ const CONTENT = [
   {
     slug: 'erp-software',
     art: 'software',
-    title: 'ERP Software Company in Bangalore | Swan Digital Solutions',
+    title: 'ERP Software Company in Devanahalli, Bangalore | Swan Digital',
     description:
       'Custom ERP and business management software for operations, inventory and reporting, from Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: 'ERP & business software in Bengaluru',
+    h1: 'ERP & business software in Devanahalli',
     intro:
       'Swan Digital Solutions builds custom ERP and business management software that streamlines operations, inventory and reporting around the way your team already works. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
     featuresHeading: 'Run your business from one system',
@@ -158,10 +166,10 @@ const CONTENT = [
   {
     slug: 'hotel-restaurant-websites',
     art: 'web',
-    title: 'Hotel & Restaurant Website Design in Bangalore | Swan Digital',
+    title: 'Hotel & Restaurant Website Design in Devanahalli | Swan Digital',
     description:
       'Booking-ready hotel and restaurant websites with menus, galleries and reservations, designed by Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: 'Hotel & restaurant websites in Bengaluru',
+    h1: 'Hotel & restaurant websites in Devanahalli',
     intro:
       'Swan Digital Solutions designs booking-ready websites for hotels, resorts, restaurants and cafes, with menus, galleries and reservations built for hospitality. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
     featuresHeading: 'Websites made for hospitality',
@@ -191,10 +199,10 @@ const CONTENT = [
   {
     slug: 'ai-solutions',
     art: 'ai',
-    title: 'AI Solutions & Automation Company in Bangalore | Swan Digital',
+    title: 'AI Solutions & Automation in Devanahalli, Bangalore | Swan Digital',
     description:
       'Practical AI features and business automation mapped to real workflows, built by Swan Digital Solutions in Devanahalli, Bengaluru.',
-    h1: 'AI solutions & automation in Bengaluru',
+    h1: 'AI solutions & automation in Devanahalli',
     intro:
       'Swan Digital Solutions builds practical AI features and automations around real business workflows, so your team saves time on repetitive work. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
     featuresHeading: 'AI built around real work',
@@ -224,10 +232,10 @@ const CONTENT = [
   {
     slug: 'digital-marketing',
     art: 'marketing',
-    title: 'Digital Marketing Company in Bangalore | Swan Digital Solutions',
+    title: 'Digital Marketing Company in Devanahalli, Bangalore | Swan Digital',
     description:
       'Digital marketing support from Swan Digital Solutions in Devanahalli — SEO, content and campaign support that brings the right traffic to your website.',
-    h1: 'Digital marketing services in Bengaluru',
+    h1: 'Digital marketing services in Devanahalli',
     intro:
       'A website works best when the right people find it. Swan Digital Solutions provides digital marketing support — SEO, content and campaign support — for businesses in Devanahalli and Bengaluru, alongside the websites we build.',
     featuresHeading: 'Bring the right people to your site',
@@ -257,10 +265,10 @@ const CONTENT = [
   {
     slug: 'business-growth',
     art: 'growth',
-    title: 'Business Analysis & IT Consulting in Bangalore | Swan Digital',
+    title: 'Business Analysis & IT Consulting in Devanahalli | Swan Digital',
     description:
       'Business analysis, process improvement and technology consulting from Swan Digital Solutions in Devanahalli, Bengaluru, with practical steps for growth.',
-    h1: 'Business analysis & growth in Bengaluru',
+    h1: 'Business analysis & growth in Devanahalli',
     intro:
       'Before you invest in software or a new website, it helps to know where technology will make the most difference. Swan Digital Solutions reviews your goals, workflows and opportunities, then identifies practical steps for sustainable growth. We are based in Devanahalli and work with businesses across Devanahalli and Bengaluru (Bangalore).',
     featuresHeading: 'From how you work today to what comes next',
