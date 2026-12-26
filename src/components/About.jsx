@@ -35,9 +35,9 @@ export default function About() {
           </div>
         </div>
 
-        <ul data-stagger="tilt" className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3">
+        <ul data-stagger="deal" className="mt-14 grid gap-5 md:mt-20 md:grid-cols-3">
           {FACTS.map((f) => (
-            <li key={f.title} className="card spot p-6 md:p-8">
+            <li key={f.title} className="card spot sheen p-6 md:p-8">
               <h3 className="text-subhead">{f.title}</h3>
               <p className="mt-3 text-muted">{f.text}</p>
             </li>

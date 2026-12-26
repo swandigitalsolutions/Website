@@ -1,6 +1,8 @@
 /* Swan Sans: a Latin subset of Mona Sans (SIL OFL, see fonts/OFL.txt), renamed
    as that licence requires. One variable file covers headings and body text:
-   width 100–112, weight 400–800. The second file only adds the ā in "Sāri". */
+   width 100–112, weight 400–800. The second file only adds the ā in "Sāri".
+   The ₹ comes from the visitor's own system font: it is only in the form's
+   budget list, and fetching a font for it laid out every page a second time. */
 @font-face {
   font-family: 'Swan Sans';
   font-style: normal;
@@ -18,7 +20,7 @@
   font-weight: 400 800;
   font-stretch: 100% 112%;
   src: url(./fonts/swan-sans-ext.woff2) format('woff2');
-  unicode-range: U+0100-0101, U+20B9;
+  unicode-range: U+0100-0101;
 }
 
 /* Arial adjusted to the same proportions, so text does not shift on load. */

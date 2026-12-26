@@ -89,7 +89,7 @@ export default function ChatWidget() {
         aria-label={open ? 'Close chat assistant' : 'Open chat assistant'}
         aria-expanded={open}
         data-tone="dark"
-        className={`fixed bottom-4 right-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-red text-white shadow-[0_10px_30px_-8px_rgb(var(--red)/0.7)] transition-[background-color,opacity,visibility] duration-300 hover:bg-red-deep sm:bottom-6 sm:right-6 ${
+        className={`fixed bottom-1.5 right-4 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-red text-white shadow-[0_10px_30px_-8px_rgb(var(--red)/0.7)] transition-[background-color,opacity,visibility] duration-300 hover:bg-red-deep sm:bottom-6 sm:right-6 ${
           overHero && !open ? 'invisible opacity-0' : ''
         }`}
       >

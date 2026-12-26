@@ -83,6 +83,12 @@
     color: rgb(var(--ink));
     padding-block: clamp(5rem, 10vw, 9rem);
   }
+  /* Below the first screen, until start.js has laid each block out. */
+  .is-lazy main > :not(:first-child) .shell > :not(.is-laid-out),
+  .is-lazy main ~ footer > .shell > :not(.is-laid-out) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
   /* A section that slides up over the one before it. */
   .panel {
     position: relative;
@@ -334,6 +340,9 @@
 .rw:not(.ht-pixels) {
   background: linear-gradient(100deg, #fff 0 38%, #ffd166 50%, #ff9f43 66%, #ff5a4e 82%);
   background-size: 260% 100%;
+  /* The gradient is clipped to the word's box: room for its g and p. */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -392,6 +401,11 @@
 .ht-frame i:nth-of-type(2) { right: 0; top: 0; translate: 50% -50%; }
 .ht-frame i:nth-of-type(3) { left: 0; bottom: 0; translate: -50% 50%; }
 .ht-frame i:nth-of-type(4) { right: 0; bottom: 0; translate: 50% 50%; }
+@keyframes ht-draw {
+  from {
+    transform: scale(0);
+  }
+}
 @keyframes ht-marquee {
   from {
     clip-path: inset(0 100% 100% 0);
@@ -697,6 +711,11 @@
    below their line's mask, tipped 4 degrees, then rise upright 70ms apart
    when the heading enters. A phone splits nothing: the lines the heading is
    written in (its block spans) rise 100ms apart, or the whole heading. */
+/* Room inside each line's mask for the tails of g and y. */
+.is-split .split-line-mask {
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
 .is-split .split-word {
   transform-origin: 0 100%;
 }
@@ -1121,6 +1140,60 @@
   }
 }
 
+/* ---------- Quick contact (QuickContact.jsx) --------------------------------
+   Phones only: a solid bar along the bottom with Call and WhatsApp in the
+   middle, the offer badge at its left end and the chat button at its right.
+   Opaque and never animated, so the page scrolls under it for free. */
+.quick {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 39;
+  display: flex;
+  height: 4.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(var(--coal));
+}
+.quick a {
+  display: inline-flex;
+  min-width: 3rem;
+  height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  padding-inline: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.quick-call {
+  background: #fff;
+  color: #000;
+}
+.quick-whatsapp {
+  background: #25d366;
+  color: #06230f;
+}
+.quick a:active {
+  opacity: 0.85;
+}
+/* Too narrow for the words: the icons carry it (each link keeps its label). */
+@media (max-width: 351px) {
+  .quick span {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .quick {
+    display: none;
+  }
+}
+
 /* ---------- Work row (Works.jsx) ------------------------------------------
    All five projects in one line: five compact cards across from 1024px; below
    that the row swipes (native scroll, snapping card to card), with the next
@@ -1373,131 +1446,630 @@
   transition: transform 1100ms cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-/* ---------- Christmas layer (Christmas.jsx, in season only) -----------------
-   Changes nothing under it, and all motion is transform and opacity.
-   The snow falls in the hero only (Festive.jsx, XmasSnow): fixed over the
-   whole site, it made every frame of every section redraw the screen. It
-   pauses with the hero's other loops once the hero is off screen. */
-.xmas-snow {
+/* ---------- More section entrances (site-motion.js) -------------------------
+   Same rules as above: played once, transform and opacity only, start states
+   only while .will-in has not become .is-in.
+   - .sheen: a band of warm light crosses the card once it has landed;
+   - data-stagger="deal": cards spread out from one stack in the middle;
+   - data-stagger="turn": cards swing open like doors on their left edge;
+   - .chips: a card's tags pop in one by one after it;
+   - .step-node: a light on the process line comes on with its step;
+   - the work cards' devices rise and wake once their card is in line;
+   - data-in="door": the enquiry card swings to face the visitor. */
+.sheen {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+}
+.sheen::after {
+  content: '';
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  z-index: 1;
   pointer-events: none;
-  animation: xmas-fade 2s ease-out both;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 232 190 / 0.16) 50%, transparent 70%);
+  /* 2D at rest: a 3D transform would hold a card-sized layer for good. */
+  transform: translateX(101%);
 }
-.xmas-snow i {
+.will-in.sheen:not(.is-in)::after,
+.will-in:not(.is-in) > .sheen::after {
+  transform: translateX(-101%);
+}
+.is-in.sheen::after,
+.is-in > .sheen::after {
+  transition: transform 1500ms cubic-bezier(0.45, 0, 0.2, 1) calc(var(--i, 0) * 110ms + 550ms);
+}
+
+@media (min-width: 768px) {
+  .will-in:not(.is-in)[data-stagger='deal'] > * {
+    transform: translate3d(calc(var(--r, 0) * -100%), 4rem, 0) rotate(calc(var(--r, 0) * -7deg)) scale(0.94);
+  }
+}
+.will-in:not(.is-in)[data-stagger='turn'] > * {
+  transform: perspective(1200px) translate3d(0, 2rem, 0) rotateY(-48deg);
+  transform-origin: 0 50%;
+}
+.is-in[data-stagger='turn'] > * {
+  transform-origin: 0 50%;
+}
+
+.will-in:not(.is-in) .chips > li {
+  opacity: 0;
+  transform: translate3d(0, 0.75rem, 0) scale(0.88);
+}
+.is-in .chips > li {
+  --at: calc(var(--i, 0) * 110ms + var(--c, 0) * 50ms + 480ms);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--at),
+    transform 800ms cubic-bezier(0.34, 1.4, 0.64, 1) var(--at);
+}
+
+.step-node {
   position: absolute;
-  top: -1rem;
-  left: var(--x);
-  width: var(--s);
-  height: var(--s);
+  left: 50%;
+  top: 50%;
+  width: 0.875rem;
+  height: 0.875rem;
+  translate: -50% -50%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.95) 0 35%, rgb(255 255 255 / 0) 70%);
-  opacity: var(--o);
-  animation: xmas-fall-a var(--t) linear var(--d) infinite;
+  background: #ffd166;
+  box-shadow: 0 0 0 5px rgb(var(--night)), 0 0 24px 6px rgb(255 159 67 / 0.45);
 }
-/* Three fixed drift paths (no variables inside keyframes, so the browser
-   runs every flake off the main thread). */
-.xmas-snow i:nth-child(3n + 2) {
-  animation-name: xmas-fall-b;
+.step-node::after {
+  content: '';
+  position: absolute;
+  inset: -0.25rem;
+  border-radius: 50%;
+  border: 2px solid #ffd166;
+  opacity: 0;
 }
-.xmas-snow i:nth-child(3n) {
-  animation-name: xmas-fall-c;
+.will-in:not(.is-in) > .step-node {
+  opacity: 0;
+  transform: scale(0);
 }
-@keyframes xmas-fall-a {
-  to {
-    transform: translate3d(60px, 105vh, 0);
-  }
+.will-in.is-in > .step-node {
+  transition:
+    opacity 300ms 500ms,
+    transform 800ms cubic-bezier(0.34, 1.56, 0.64, 1) 500ms;
 }
-@keyframes xmas-fall-b {
-  to {
-    transform: translate3d(-50px, 105vh, 0);
-  }
+.will-in.is-in > .step-node::after {
+  animation: node-ring 1200ms cubic-bezier(0.22, 1, 0.36, 1) 750ms;
 }
-@keyframes xmas-fall-c {
-  to {
-    transform: translate3d(15px, 105vh, 0);
-  }
-}
-@keyframes xmas-fade {
+@keyframes node-ring {
   from {
-    opacity: 0;
+    opacity: 0.9;
+    transform: scale(0.6);
   }
-}
-/* Every fifth flake is a six-armed snowflake. */
-.xmas-snow i:nth-child(5n) {
-  width: calc(var(--s) * 3);
-  height: calc(var(--s) * 3);
-  border-radius: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.7' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M12 2 9.8 4.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l3 .8M3.3 7l.8 3M20.7 17l-3-.8M20.7 17l-.8-3M3.3 17l.8-3M3.3 17l3-.8M20.7 7l-3 .8M20.7 7l-.8 3'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-}
-/* Fewer flakes on a phone. */
-@media (max-width: 639px) {
-  .xmas-snow i:nth-child(n + 15) {
-    display: none;
+  to {
+    opacity: 0;
+    transform: scale(4);
   }
 }
 
-/* Santa in the bottom-left corner: opens the offer. (The chat is bottom-right.) */
-.xmas-santa {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 40;
-  width: 3.25rem;
-  height: 3.25rem;
+/* transform, not scale: the card's hover uses scale. */
+.will-in:not(.is-in)[data-stagger='fan'] .device-stage {
+  opacity: 0.15;
+}
+.will-in:not(.is-in)[data-stagger='fan'] .device {
+  transform: translate3d(0, 14%, 0) scale(0.9);
+}
+.is-in[data-stagger='fan'] .device-stage {
+  transition: opacity 900ms ease calc(var(--i, 0) * 110ms + 350ms);
+}
+.is-in[data-stagger='fan'] .device {
+  transition:
+    transform 1200ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 110ms + 300ms),
+    scale 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.will-in:not(.is-in)[data-in='door'] {
+  transform: perspective(1400px) translate3d(3rem, 0, 0) rotateY(-24deg);
+  transform-origin: 100% 50%;
+}
+.is-in[data-in='door'] {
+  transform-origin: 100% 50%;
+  transition-duration: 1000ms, 1400ms;
+}
+
+/* ---------- New Year theme (Festive.jsx, NewYear.jsx, in season only) ------
+   Midnight and gold. The pieces are in every page's HTML and show only while
+   <html> has .is-festive, which is set before the first paint
+   (scripts/prerender.mjs), so nothing jumps. The fireworks are drawn in a
+   worker (motion/fireworks.worker.js); everything here moves by transform and
+   opacity, and the loops rest while off screen (.is-away). */
+html:not(.is-festive) .festive-only {
+  display: none !important;
+}
+
+/* The whole site takes on the gold: labels, section edges, the light at the
+   sides and the progress line. */
+.is-festive .kicker {
+  color: rgb(var(--gold));
+}
+.is-festive .panel {
+  border-top-color: rgb(var(--gold) / 0.32);
+}
+.is-festive .progress {
+  background: linear-gradient(90deg, rgb(var(--red)), #ff9f43 60%, #ffd166);
+}
+.is-festive .panel > .glow {
+  background: radial-gradient(
+    closest-side,
+    rgb(232 150 62 / 0.36),
+    rgb(222 120 50 / 0.2) 28%,
+    rgb(var(--red) / 0.1) 55%,
+    rgb(var(--red) / 0.03) 78%,
+    transparent
+  );
+}
+@media (hover: hover) {
+  .is-festive .spot:hover {
+    border-color: rgb(var(--gold) / 0.55);
+  }
+}
+
+/* String lights: a wire with sockets and three strings of warm bulbs over it,
+   each glowing at its own pace. */
+.ny-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 24px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='108' height='24'%3E%3Cpath d='M0 2Q54 12 108 2' fill='none' stroke='%23665640' stroke-width='1.2'/%3E%3Cg fill='%234a4238'%3E%3Crect x='16.5' y='4' width='3' height='3.4' rx='.7'/%3E%3Crect x='52.5' y='6' width='3' height='3.4' rx='.7'/%3E%3Crect x='88.5' y='4' width='3' height='3.4' rx='.7'/%3E%3C/g%3E%3C/svg%3E")
+    0 0 / 108px 24px repeat-x;
+}
+.ny-lights i {
+  position: absolute;
+  inset: 0;
+  background-size: 108px 24px;
+  background-repeat: repeat-x;
+  animation: ny-twinkle var(--t) ease-in-out var(--d) infinite alternate;
+}
+.ny-lights i:nth-child(1) {
+  --t: 2.1s;
+  --d: 0s;
+  background-image:
+    radial-gradient(3px 3.6px at 18px 10.5px, #fff 0 18%, #ffd166 45% 82%, transparent 100%),
+    radial-gradient(12px 12px at 18px 10.5px, rgb(255 209 102 / 0.5), transparent 70%);
+}
+.ny-lights i:nth-child(2) {
+  --t: 2.7s;
+  --d: -1.1s;
+  background-image:
+    radial-gradient(3px 3.6px at 54px 12.5px, #fff 0 30%, #fff0cf 50% 82%, transparent 100%),
+    radial-gradient(12px 12px at 54px 12.5px, rgb(255 236 196 / 0.45), transparent 70%);
+}
+.ny-lights i:nth-child(3) {
+  --t: 2.4s;
+  --d: -1.7s;
+  background-image:
+    radial-gradient(3px 3.6px at 90px 10.5px, #fff 0 14%, #ff9f43 42% 82%, transparent 100%),
+    radial-gradient(12px 12px at 90px 10.5px, rgb(255 159 67 / 0.5), transparent 70%);
+}
+@keyframes ny-twinkle {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* A four-pointed glint: on the logo's crown, and around the clock. */
+.ny-crown,
+.ny-glint {
+  position: absolute;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff 0 8%, rgb(255 226 150 / 0.65) 22%, transparent 50%),
+    linear-gradient(90deg, transparent 0, rgb(255 244 214 / 0.95) 50%, transparent 100%) center / 100% 1.5px no-repeat,
+    linear-gradient(0deg, transparent 0, rgb(255 244 214 / 0.95) 50%, transparent 100%) center / 1.5px 100% no-repeat;
+  opacity: 0;
+}
+.ny-crown {
+  left: 62%;
+  top: 4%;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: -0.625rem 0 0 -0.625rem;
+  animation: ny-glint 4s ease-in-out 1.2s 4;
+}
+.ny-glint {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem 0 0 -0.875rem;
+  animation: ny-glint 5.5s ease-in-out var(--d) infinite;
+}
+@keyframes ny-glint {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  75% {
+    opacity: 1;
+    transform: scale(1) rotate(45deg);
+  }
+}
+
+/* Hero: the sky, the city and the countdown. */
+.ny-sky {
+  /* One screen tall: the hero can be taller, and every pixel is redrawn. */
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: min(100%, 100vh);
+  height: min(100%, 100lvh);
+  pointer-events: none;
+}
+.is-festive #top > .shell {
+  padding-top: 6.75rem;
+  padding-bottom: calc(max(6.5rem, 7.8vw) + 3rem);
+}
+.ny-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1.9rem; /* the next section slides over the hero's last 2rem */
+  height: max(6.5rem, 7.8vw);
+  pointer-events: none;
+}
+.ny-city svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ny-horizon {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -2rem;
+  height: 260%;
+  background: radial-gradient(50% 100% at 50% 100%, rgb(255 150 60 / 0.3), rgb(var(--red) / 0.13) 45%, transparent 75%);
+}
+.ny-windows {
+  animation: ny-twinkle 3.6s ease-in-out infinite alternate;
+}
+
+.ny-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+.ny-count-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgb(var(--gold));
+}
+.ny-tiles {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+.ny-tile {
+  display: flex;
+  width: 4.25rem;
+  flex-direction: column;
+  align-items: center;
+  border: 1px solid rgb(var(--gold) / 0.38);
+  border-radius: 0.875rem;
+  background: linear-gradient(180deg, rgb(46 30 16 / 0.92), rgb(14 11 10 / 0.92));
+  padding: 0.5rem 0 0.4375rem;
+  animation: ny-tile-in 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.ny-tile:nth-child(2) {
+  animation-delay: 80ms;
+}
+.ny-tile:nth-child(3) {
+  animation-delay: 160ms;
+}
+.ny-tile:nth-child(4) {
+  animation-delay: 240ms;
+}
+@keyframes ny-tile-in {
+  from {
+    transform: translate3d(0, -1.25rem, 0);
+  }
+}
+.ny-num {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  font-size: 1.75rem;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #fff3d6;
+}
+.ny-num b {
+  display: block;
+  font-weight: inherit;
+}
+.ny-tile small {
+  margin-top: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: rgb(200 184 160);
+}
+/* After midnight the tiles spell the year. */
+.is-midnight .ny-tile small {
+  display: none;
+}
+.is-midnight .ny-num {
+  font-size: 2.6875rem;
+  color: #ffd166;
+}
+.is-midnight [data-ny-year] {
+  display: none;
+}
+@media (min-width: 768px) {
+  .ny-tile {
+    width: 5rem;
+  }
+  .ny-num {
+    font-size: 2.125rem;
+  }
+  .is-midnight .ny-num {
+    font-size: 3.0625rem;
+  }
+}
+
+.ny-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-top: 0.875rem;
+  border: 1px solid rgb(var(--gold) / 0.5);
   border-radius: 9999px;
-  border: 2px solid rgb(var(--gold) / 0.7);
-  background: radial-gradient(circle at 50% 40%, #2a0d10, rgb(var(--coal)));
-  padding: 0.3rem;
-  box-shadow: 0 10px 30px -8px rgb(var(--red) / 0.6);
-  animation:
-    xmas-santa-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 1.2s both,
-    xmas-bob 3.2s ease-in-out 2s infinite alternate;
+  background: linear-gradient(90deg, rgb(60 18 14 / 0.9), rgb(58 40 16 / 0.9));
+  padding: 0.45rem 1.1rem;
+  font-size: 0.875rem;
+  color: rgb(var(--ink));
   transition: border-color 300ms;
 }
-.xmas-santa:hover {
+/* Phones: the headline and its button stay clear of the contact bar. */
+@media (max-width: 639px) {
+  .is-festive #top > .shell {
+    padding-top: 5.75rem;
+  }
+  .ny-hero {
+    margin-bottom: 0.75rem;
+  }
+}
+@media (max-width: 351px) {
+  .ny-pill {
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}
+.ny-pill svg:last-child {
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ny-pill:hover {
   border-color: rgb(var(--gold));
 }
-.xmas-tag {
+.ny-pill:hover svg:last-child {
+  transform: translateX(3px);
+}
+
+/* The offer section: night, with firelight from one side. */
+.ny-band {
+  border-top-color: rgb(var(--gold) / 0.5);
+  background:
+    radial-gradient(60% 70% at 82% 45%, rgb(214 130 50 / 0.26), transparent 68%),
+    radial-gradient(60% 55% at 5% 100%, rgb(var(--red) / 0.24), transparent 65%),
+    rgb(var(--night));
+}
+.ny-30 {
+  background: linear-gradient(100deg, #ffd166, #ff9f43 55%, #ff5a4e);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Midnight: the clock. Everything rests at twelve; the start states wind it
+   back a quarter of an hour until it scrolls into view. */
+.ny-scene {
+  position: relative;
+  width: 100%;
+  max-width: 21rem;
+  margin-inline: auto;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+@media (min-width: 1024px) {
+  .ny-scene {
+    max-width: 30rem;
+  }
+}
+.will-in[data-in='midnight'] {
+  opacity: 1;
+  transform: none;
+}
+.ny-rays,
+.ny-dial {
   position: absolute;
-  left: calc(100% - 0.5rem);
-  top: -0.4rem;
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ny-dial {
+  inset: 16%;
+  width: 68%;
+  height: 68%;
+}
+.ny-halo {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 170 70 / 0.5), rgb(255 120 60 / 0.16) 70%, transparent);
+}
+.ny-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  border-radius: 1cqw;
+  transform-origin: 50% 100%;
+  background: linear-gradient(180deg, #fff3d6, #d6aa54);
+}
+.ny-hour {
+  width: 2cqw;
+  height: 15cqw;
+  margin-left: -1cqw;
+}
+.ny-minute {
+  width: 1.2cqw;
+  height: 23cqw;
+  margin-left: -0.6cqw;
+}
+.ny-pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4cqw;
+  height: 4cqw;
+  margin: -2cqw 0 0 -2cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3d6, #d6aa54 60%, #7d5a20);
+}
+/* The year, set across the lower half of the clock. */
+.ny-year {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 57%;
+  display: flex;
+  justify-content: center;
+  font-size: 37cqw;
+  font-weight: 800;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  filter: drop-shadow(0 0.04em 0.08em rgb(0 0 0 / 0.75));
+}
+.ny-roll {
+  display: block;
+  height: 0.86em;
+  overflow: hidden;
+  padding-inline: 0.03em;
+}
+.ny-roll > span {
+  display: block;
+  transform: translateY(-50%);
+}
+.ny-roll b {
+  display: block;
+  height: 0.86em;
+  font-weight: inherit;
+  background: linear-gradient(180deg, #fff6dd 12%, #ffd166 48%, #e08a2e 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.will-in:not(.is-in) > .ny-rays {
+  opacity: 0;
+  transform: scale(0.5) rotate(-20deg);
+}
+.will-in:not(.is-in) > .ny-halo {
+  opacity: 0;
+  transform: scale(0.6);
+}
+.will-in:not(.is-in) > .ny-dial {
+  opacity: 0;
+  transform: scale(0.86);
+}
+.will-in:not(.is-in) > .ny-hand {
+  opacity: 0;
+}
+.will-in:not(.is-in) > .ny-hour {
+  transform: rotate(-7.5deg);
+}
+.will-in:not(.is-in) > .ny-minute {
+  transform: rotate(-90deg);
+}
+.will-in:not(.is-in) > .ny-year {
+  opacity: 0;
+  transform: translate3d(0, 14%, 0);
+}
+.will-in:not(.is-in) .ny-roll > span {
+  transform: none;
+}
+.is-in > .ny-dial,
+.is-in > .ny-year {
+  transition:
+    opacity 700ms ease,
+    transform 1100ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.is-in > .ny-hand {
+  transition:
+    opacity 500ms ease 150ms,
+    transform 1500ms cubic-bezier(0.6, 0, 0.25, 1) 350ms;
+}
+.is-in > .ny-rays {
+  transition:
+    opacity 500ms ease 1750ms,
+    transform 1500ms cubic-bezier(0.16, 1, 0.3, 1) 1750ms;
+}
+.is-in > .ny-halo {
+  transition:
+    opacity 900ms ease 1700ms,
+    transform 1300ms cubic-bezier(0.16, 1, 0.3, 1) 1700ms;
+}
+.is-in .ny-roll > span {
+  transition: transform 1000ms cubic-bezier(0.34, 1.3, 0.5, 1) 1750ms;
+}
+
+/* The badge in the bottom-left corner opens the offer. (The chat is
+   bottom-right.) It turns towards the visitor once, then keeps still. */
+.ny-badge {
+  position: fixed;
+  left: 1rem;
+  bottom: 0.375rem; /* on the phone's contact bar */
+  z-index: 40;
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 9999px;
-  background: rgb(var(--red));
-  padding: 0.15rem 0.5rem;
-  font-size: 0.6875rem;
-  font-weight: 650;
-  color: #fff;
+  border: 1px solid rgb(var(--gold) / 0.7);
+  background: radial-gradient(circle at 50% 30%, #4a1614, #120b0a 75%);
+  padding: 0.125rem;
+  box-shadow: 0 10px 30px -8px rgb(255 159 67 / 0.5);
+  animation: ny-badge-in 1100ms cubic-bezier(0.22, 1.3, 0.36, 1) 1.8s both;
+  transition: border-color 300ms;
+}
+.ny-badge g {
+  transform-origin: 0 0;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ny-badge:hover {
+  border-color: #ffd166;
+}
+.ny-badge:hover g {
+  transform: rotate(45deg);
 }
 @media (min-width: 640px) {
-  .xmas-santa {
+  .ny-badge {
     left: 1.5rem;
     bottom: 1.5rem;
-    width: 4.25rem;
-    height: 4.25rem;
+    width: 5.25rem;
+    height: 5.25rem;
   }
 }
-/* Fades in only: the bob is the one thing that moves him, so the browser can
-   run both off the main thread (two movements at once would not be). */
-@keyframes xmas-santa-in {
+@keyframes ny-badge-in {
   from {
     opacity: 0;
-  }
-}
-@keyframes xmas-bob {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, -5px, 0);
+    transform: scale(0.4) rotate(-120deg);
   }
 }
 
 /* The offer pop-up. */
-.xmas-offer {
+.ny-offer {
   width: min(27rem, calc(100vw - 2rem));
   max-width: none;
   margin: auto;
@@ -1507,57 +2079,94 @@
   background: transparent;
   color: rgb(var(--ink));
 }
-.xmas-offer::backdrop {
-  background: rgb(0 0 0 / 0.7);
+.ny-offer::backdrop {
+  background: rgb(0 0 0 / 0.72);
 }
-.xmas-offer[open]::backdrop {
-  animation: xmas-fade 300ms ease-out;
+.ny-offer[open]::backdrop {
+  animation: ny-fade 300ms ease-out;
 }
-.xmas-offer[open] .xmas-card {
-  animation: xmas-pop 550ms cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-@keyframes xmas-pop {
+@keyframes ny-fade {
   from {
     opacity: 0;
-    transform: translateY(1.5rem) scale(0.92);
   }
 }
-.xmas-card {
+.ny-offer[open] .ny-card {
+  animation: ny-pop 550ms cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+@keyframes ny-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0) scale(0.94);
+  }
+}
+.ny-card {
   position: relative;
-  margin-top: 3.5rem;
   border-radius: 1.75rem;
-  border: 1px solid rgb(var(--gold) / 0.35);
+  border: 1px solid rgb(var(--gold) / 0.4);
   background:
-    radial-gradient(120% 70% at 50% 0%, rgb(var(--red) / 0.28), transparent 60%),
+    radial-gradient(110% 60% at 50% 0%, rgb(222 130 50 / 0.34), transparent 65%),
     rgb(var(--coal));
-  padding: 4.25rem 1.5rem 1.75rem;
+  padding: 2rem 1.5rem 1.75rem;
   text-align: center;
-  box-shadow: 0 40px 100px -30px rgb(var(--red) / 0.45);
 }
 @media (min-width: 640px) {
-  .xmas-card {
+  .ny-card {
     padding-inline: 2.25rem;
   }
 }
-.xmas-card-santa {
-  position: absolute;
-  left: 50%;
-  top: 0;
-  width: 7.5rem;
-  height: 7.5rem;
-  translate: -50% -55%;
-  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.5));
+.ny-card .btn {
+  padding-inline: 1.375rem;
 }
-.xmas-30 {
-  background: linear-gradient(100deg, #ffd166, #ff9f43 55%, #ff5a4e);
+.ny-card-year {
+  font-size: 5.5rem;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  background: linear-gradient(180deg, #fff6dd 15%, #ffd166 50%, #e08a2e 90%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
-.xmas-close {
+.ny-confetti {
+  position: absolute;
+  left: 50%;
+  top: 3.5rem;
+  pointer-events: none;
+}
+.ny-confetti i {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.8rem;
+  border-radius: 1px;
+  opacity: 0;
+}
+.ny-offer[open] .ny-confetti i {
+  animation: ny-confetti 2.4s linear calc(250ms + var(--cd)) both;
+}
+@keyframes ny-confetti {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4);
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.3, 1);
+  }
+  4% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+    transform: translate3d(var(--cx), var(--cy), 0) rotate(var(--cr));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--cx) * 1.15), 22rem, 0) rotate(calc(var(--cr) * 3));
+  }
+}
+.ny-close {
   position: absolute;
   right: 0.75rem;
   top: 0.75rem;
+  z-index: 1;
   display: flex;
   width: 2.75rem;
   height: 2.75rem;
@@ -1569,406 +2178,107 @@
     color 200ms,
     background-color 200ms;
 }
-.xmas-close:hover {
+.ny-close:hover {
   color: rgb(var(--ink));
   background: rgb(255 255 255 / 0.08);
 }
 
-/* ---------- Christmas theme (Festive.jsx, in season only) -----------------
-   Pieces of the page itself: lights under the header, the swan's Santa hat,
-   baubles and snow in the hero, the offer section, the footer greeting. All
-   of them are in the HTML and show only while <html> has .is-festive, which
-   is set before the first paint (scripts/prerender.mjs), so nothing jumps. */
-html:not(.is-festive) .xmas-only {
-  display: none !important;
-}
-
-/* String lights: a wire with sockets, and four strings of coloured bulbs
-   laid over it, each twinkling at its own pace. */
-.xmas-lights {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  height: 24px;
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24'%3E%3Cpath d='M0 2Q48 12 96 2' fill='none' stroke='%235b6b60' stroke-width='1.3'/%3E%3Cg fill='%23484848'%3E%3Crect x='10.5' y='3.2' width='3' height='3.6' rx='.7'/%3E%3Crect x='34.5' y='5.6' width='3' height='3.6' rx='.7'/%3E%3Crect x='58.5' y='5.6' width='3' height='3.6' rx='.7'/%3E%3Crect x='82.5' y='3.2' width='3' height='3.6' rx='.7'/%3E%3C/g%3E%3C/svg%3E")
-    0 0 / 96px 24px repeat-x;
-}
-.xmas-lights i {
-  position: absolute;
-  inset: 0;
-  background-size: 96px 24px;
-  background-repeat: repeat-x;
-  animation: xmas-twinkle var(--t) ease-in-out var(--d) infinite alternate;
-}
-.xmas-lights i:nth-child(1) {
-  --t: 1.7s;
-  --d: 0s;
-  background-image:
-    radial-gradient(2.8px 3.9px at 12px 10.5px, #fff 0 12%, #ff4d4d 35% 82%, transparent 100%),
-    radial-gradient(11px 11px at 12px 10.5px, rgb(255 77 77 / 0.5), transparent 70%);
-}
-.xmas-lights i:nth-child(2) {
-  --t: 2.3s;
-  --d: -0.8s;
-  background-image:
-    radial-gradient(2.8px 3.9px at 36px 13px, #fff 0 12%, #ffc94d 35% 82%, transparent 100%),
-    radial-gradient(11px 11px at 36px 13px, rgb(255 201 77 / 0.5), transparent 70%);
-}
-.xmas-lights i:nth-child(3) {
-  --t: 1.9s;
-  --d: -1.4s;
-  background-image:
-    radial-gradient(2.8px 3.9px at 60px 13px, #fff 0 12%, #35d07f 35% 82%, transparent 100%),
-    radial-gradient(11px 11px at 60px 13px, rgb(53 208 127 / 0.5), transparent 70%);
-}
-.xmas-lights i:nth-child(4) {
-  --t: 2.7s;
-  --d: -0.4s;
-  background-image:
-    radial-gradient(2.8px 3.9px at 84px 10.5px, #fff 0 12%, #5cc8ff 35% 82%, transparent 100%),
-    radial-gradient(11px 11px at 84px 10.5px, rgb(92 200 255 / 0.5), transparent 70%);
-}
-@keyframes xmas-twinkle {
-  to {
-    opacity: 0.25;
-  }
-}
-
-/* The swan's Santa hat, over the crown of the wordmark. */
-.xmas-hat {
-  position: absolute;
-  left: 53.5%;
-  top: -15%;
-  width: 20%;
-  height: auto;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
-}
-
-/* Hero: the greeting above the headline. */
-.xmas-pill {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem 0.5rem;
-  min-height: 2.75rem;
-  margin-bottom: 1.5rem;
-  border: 1px solid rgb(var(--gold) / 0.5);
-  border-radius: 9999px;
-  background: linear-gradient(90deg, rgb(var(--red) / 0.22), rgb(31 138 76 / 0.22));
-  padding: 0.45rem 1.1rem;
-  font-size: 0.875rem;
-  color: rgb(var(--ink));
-  animation: xmas-pill-in 800ms cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
-  transition: border-color 300ms;
-}
-.xmas-pill:hover {
-  border-color: rgb(var(--gold));
-}
-@keyframes xmas-pill-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -10px, 0);
-  }
-}
-
-/* Hero: baubles drop in on their strings, then swing. */
-.xmas-baubles {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  pointer-events: none;
-}
-.xmas-hang {
-  position: absolute;
-  top: 0;
-  width: var(--size);
-  translate: -50% 0;
-  animation: xmas-drop 1.4s cubic-bezier(0.34, 1.25, 0.64, 1) calc(0.5s + var(--i) * 0.12s) both;
-}
-.xmas-bauble {
-  display: block;
-  transform-origin: 50% 0;
-  animation: xmas-swing var(--sw) ease-in-out var(--sd) infinite alternate;
-}
-.xmas-string {
-  display: block;
-  width: 1px;
-  height: var(--len);
-  margin-inline: auto;
-  background: linear-gradient(rgb(255 255 255 / 0.12), rgb(241 207 122 / 0.75));
-}
-@media (min-width: 1024px) {
-  .xmas-hang {
-    width: var(--size-wide);
-  }
-  .xmas-string {
-    height: var(--len-wide);
-  }
-}
-@keyframes xmas-drop {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -110%, 0);
-  }
-}
-@keyframes xmas-swing {
-  from {
-    transform: rotate(-4deg);
-  }
-  to {
-    transform: rotate(4deg);
-  }
-}
-
-/* Hero: snow lying along its bottom, just above the next section's edge. */
-.xmas-snowbank {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2rem;
-  width: 100%;
-  height: 28px;
-  pointer-events: none;
-}
-@media (min-width: 768px) {
-  .xmas-snowbank {
-    height: 46px;
-  }
-}
-
-/* Santa's sleigh: small, high in the hero sky between the header's lights
-   and the greeting, crossing on a gentle climb, bobbing as it
-   flies, and tosses three gifts on each pass (Festive.jsx, GIFTS). One cycle
-   is the crossing plus a quiet spell; the gifts' delays are shares of it, so
-   they stay with the sleigh. Behind the hero's text and its baubles; every
-   piece moves by transform and opacity, and pauses with #top.is-away. */
-.xmas-sky {
-  --cycle: 14s;
-  --start: 2.4s;
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.xmas-flight {
-  position: absolute;
-  left: 0;
-  top: 5.1rem;
-  width: 9.5rem;
-  transform: translate3d(-105%, 0, 0);
-  animation: xmas-fly var(--cycle) linear var(--start) infinite both;
-}
-@media (min-width: 768px) {
-  .xmas-sky {
-    --cycle: 20s;
-  }
-  .xmas-flight {
-    width: clamp(11rem, 13vw, 13rem);
-  }
-}
-@keyframes xmas-fly {
-  0% {
-    transform: translate3d(-105%, 0.25rem, 0);
-  }
-  64%,
-  100% {
-    transform: translate3d(calc(100vw + 5%), -0.5rem, 0);
-  }
-}
-.xmas-team {
-  position: relative;
-  display: block;
-  animation: xmas-bob 1.8s ease-in-out infinite alternate;
-}
-@keyframes xmas-bob {
-  from {
-    transform: translate3d(0, -4%, 0) rotate(-1.2deg);
-  }
-  to {
-    transform: translate3d(0, 4%, 0) rotate(0.8deg);
-  }
-}
-/* Gold dust streaming off the back of the sleigh. */
-.xmas-trail {
-  position: absolute;
-  right: 97%;
-  top: 70%;
-  width: 34%;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, rgb(255 226 160 / 0.55));
-}
-.xmas-trail i {
-  position: absolute;
-  left: calc(var(--i) * 19% + 6%);
-  top: var(--y);
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #fff3c4;
-  box-shadow: 0 0 6px 2px rgb(255 214 130 / 0.6);
-  animation: xmas-twinkle 0.9s ease-in-out calc(var(--i) * -0.27s) infinite alternate;
-}
-/* A gift leaves the sack, is tossed up and back, then tumbles down and
-   fades. It rides in the flight, so it keeps the sleigh's speed as it falls. */
-.xmas-gift {
-  position: absolute;
-  left: 8%;
-  top: 18%;
-  width: max(0.85rem, 7%);
-  opacity: 0;
-  animation: xmas-gift var(--cycle) linear calc(var(--start) + var(--cycle) * var(--at)) infinite both;
-}
-@keyframes xmas-gift {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(0.6);
-    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
-  }
-  1% {
-    opacity: 1;
-  }
-  4% {
-    transform: translate3d(-1.5rem, -1.75rem, 0) rotate(calc(var(--spin) * 60deg)) scale(1);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
-  }
-  13% {
-    opacity: 1;
-  }
-  18%,
-  100% {
-    opacity: 0;
-    transform: translate3d(-6rem, 55vh, 0) rotate(calc(var(--spin) * 340deg)) scale(1);
-  }
-}
-
-/* The offer section: green and red light on the night, a gold edge. */
-.xmas-band {
-  border-top-color: rgb(var(--gold) / 0.4);
-  background:
-    radial-gradient(70% 60% at 85% 35%, rgb(31 138 76 / 0.28), transparent 65%),
-    radial-gradient(60% 55% at 8% 95%, rgb(var(--red) / 0.26), transparent 65%),
-    rgb(var(--night));
-}
-.xmas-band-glow {
-  position: absolute;
-  left: 10%;
-  right: 10%;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(var(--gold) / 0.9), transparent);
-}
-
-/* The tree: a photograph shot on black, its black baked out to transparency
-   (each pixel's brightness is its alpha), so it sits on the section's glows.
-   The mask fades its cut edges. The star's glow breathes and a few lights
-   catch (opacity and transform only). */
-.xmas-scene {
-  position: relative;
-  width: 100%;
-  max-width: 20rem;
-  margin-inline: auto;
-  aspect-ratio: 3643 / 5082;
-}
-@media (min-width: 1024px) {
-  .xmas-scene {
-    max-width: 30rem;
-  }
-}
-.xmas-tree {
-  display: block;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-    linear-gradient(to bottom, #000 66%, transparent 97%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-    linear-gradient(to bottom, #000 66%, transparent 97%);
-  mask-composite: intersect;
-}
-.xmas-star-glow {
-  position: absolute;
-  left: 50.4%;
-  top: 7%;
-  width: 34%;
-  aspect-ratio: 1;
-  margin: -17% 0 0 -17%;
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side, rgb(255 226 160 / 0.3), rgb(255 200 110 / 0.08) 50%, transparent);
-  pointer-events: none;
-  animation: xmas-glow 3.2s ease-in-out infinite alternate;
-}
-@keyframes xmas-glow {
-  from {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1.08);
-  }
-}
-.xmas-glint {
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  margin: -11px 0 0 -11px;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    radial-gradient(circle, #fff 0 8%, rgb(255 236 190 / 0.6) 22%, transparent 50%),
-    linear-gradient(90deg, transparent 0, rgb(255 244 214 / 0.9) 50%, transparent 100%) center / 100% 1.5px no-repeat,
-    linear-gradient(0deg, transparent 0, rgb(255 244 214 / 0.9) 50%, transparent 100%) center / 1.5px 100% no-repeat;
-  animation: xmas-glint var(--t) ease-in-out var(--d) infinite;
-}
-@keyframes xmas-glint {
-  0%,
-  62%,
-  100% {
-    opacity: 0;
-    transform: scale(0.3) rotate(0deg);
-  }
-  78% {
-    opacity: 1;
-    transform: scale(1) rotate(45deg);
-  }
-}
-
-/* Loops stop while their part of the page is off screen (Christmas.jsx, and
+/* Loops rest while their part of the page is off screen (NewYear.jsx, and
    site-motion.js for the hero). */
-.is-away .xmas-bauble,
-.is-away .xmas-snow i,
-.is-away .xmas-flight,
-.is-away .xmas-team,
-.is-away .xmas-gift,
-.is-away .xmas-trail i,
-.is-away .xmas-glint,
-.is-away .xmas-star-glow {
+.ny-lights.is-away i,
+.is-away .ny-windows,
+.is-away .ny-glint {
   animation-play-state: paused;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .xmas-snow {
+/* ---------- Touch screens: the light version --------------------------------
+   Measured on a phone layout, the entrances were most of the work in a scroll.
+   Here every one is a single short rise of one element (site-motion.js starts
+   each card by itself), with no extras riding on the card, and nothing loops
+   for ever. Same query as `fine` in site-motion.js, turned round. */
+@media not all and (hover: hover) and (pointer: fine) {
+  .sheen::after {
     display: none;
   }
-  .xmas-santa,
-  .xmas-offer[open] .xmas-card,
-  .xmas-offer[open]::backdrop,
-  .xmas-lights i,
-  .xmas-pill,
-  .xmas-hang,
-  .xmas-bauble,
-  .xmas-star-glow {
+  .will-in:not(.is-in) .chips > li,
+  .will-in:not(.is-in) :is(.spot-icon, .avatar),
+  .will-in:not(.is-in)[data-stagger='fan'] .device-stage,
+  .will-in:not(.is-in)[data-stagger='fan'] .device {
+    opacity: 1;
+    transform: none;
+    scale: none;
+    rotate: none;
+  }
+  .is-in .chips > li,
+  .is-in:is([data-in], [data-stagger]) :is(.spot-icon, .avatar),
+  .is-in[data-stagger='fan'] .device-stage,
+  .is-in[data-stagger='fan'] .device {
+    transition: none;
+  }
+  .will-in:not(.is-in)[data-in],
+  .will-in:not(.is-in)[data-in='scale'],
+  .will-in:not(.is-in)[data-in='door'] {
+    transform: translate3d(0, 1.75rem, 0);
+  }
+  .will-in:not(.is-in)[data-in='kicker'] {
+    transform: translate3d(0, 0.75rem, 0);
+  }
+  .will-in:not(.is-in):is([data-in='step'], [data-in='midnight']) {
+    transform: none;
+  }
+  .will-in:not(.is-in)[data-in='step'] .step-number {
+    transform: translate3d(0, 1.5rem, 0);
+  }
+  .is-in[data-in]:not([data-in='step'], [data-in='midnight']),
+  .is-in[data-grow],
+  .is-in[data-in='step'] .step-number,
+  .is-in[data-in='step'] .step-text {
+    transition:
+      opacity 450ms ease-out,
+      transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #top .glow,
+  .ny-windows {
     animation: none;
   }
-  .xmas-glint,
-  .xmas-sky {
+  /* The headline's words only rise: the light crossing them and the frame
+     being drawn repaint the text on every frame, just as the page starts. */
+  .rw:not(.ht-pixels) {
+    animation: rw-in 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--w) * 90ms + 100ms) both;
+    background: none;
+    color: #fff;
+  }
+  .ht-box {
+    transform-origin: 0 0;
+    animation-name: ht-draw;
+  }
+  .ny-lights i {
+    animation-iteration-count: 6;
+  }
+  .ny-glint {
+    animation-iteration-count: 2;
+  }
+  .ny-year {
+    filter: none;
+  }
+  .ny-sky {
+    height: 68vh;
+    height: 68lvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-lights i,
+  .ny-windows,
+  .ny-tile,
+  .ny-badge,
+  .ny-offer[open] .ny-card,
+  .ny-offer[open]::backdrop {
+    animation: none;
+  }
+  .ny-crown,
+  .ny-glint,
+  .ny-confetti {
     display: none;
   }
 }

@@ -2,12 +2,12 @@
 // pre-rendered, so it is hydrated; startTransition splits that into short tasks.
 import React, { startTransition } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import { startChat, startChristmas, startMotion } from './motion/start'
+import { startChat, startFestive, startMotion } from './motion/start'
 import { applySeason } from './lib/season'
 import './index.css'
 
-// Christmas layer in season, by the visitor's own date (lib/season.js).
-if (applySeason()) startChristmas((el, Christmas) => createRoot(el).render(<Christmas />))
+// New Year layer in season, by the visitor's own date (lib/season.js).
+if (applySeason()) startFestive((el, NewYear) => createRoot(el).render(<NewYear />))
 
 export function bootPage(page) {
   const root = document.getElementById('root')

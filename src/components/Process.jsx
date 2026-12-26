@@ -39,7 +39,9 @@ export default function Process() {
             <span data-progress />
           </span>
           {STAGES.map((s, i) => (
-            <li key={s.title} data-in="step" className="grid items-center gap-4 md:grid-cols-2 md:gap-12">
+            <li key={s.title} data-in="step" className="relative grid items-center gap-4 md:grid-cols-2 md:gap-12">
+              {/* a light on the line, lit as its step arrives */}
+              <span aria-hidden="true" className="step-node max-md:hidden" />
               {/* the number flips up as the step arrives (index.css, data-in="step");
                   the outer span drifts with the scroll on a desktop */}
               <span

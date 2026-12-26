@@ -26,15 +26,15 @@ export default function Services() {
           {SERVICE_AREAS.map((s) => {
             const Icon = ICONS[s.id]
             return (
-              <article key={s.id} id={s.id} data-nav="services" className="card spot flex flex-col p-6 md:p-8">
+              <article key={s.id} id={s.id} data-nav="services" className="card spot sheen flex flex-col p-6 md:p-8">
                 <span className="spot-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-red/15 text-red">
                   <Icon size={22} aria-hidden="true" />
                 </span>
                 <h3 className="mt-6 text-subhead">{s.name}</h3>
                 <p className="mt-3 text-muted">{s.summary}</p>
-                <ul className="mt-6 flex flex-wrap gap-2">
-                  {s.includes.map((item) => (
-                    <li key={item.label}>
+                <ul className="chips mt-6 flex flex-wrap gap-2">
+                  {s.includes.map((item, c) => (
+                    <li key={item.label} style={{ '--c': c }}>
                       {item.slug ? (
                         <a
                           href={servicePath(item.slug)}

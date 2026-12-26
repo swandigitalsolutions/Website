@@ -95,7 +95,7 @@ export default function Team() {
 function Founder() {
   const p = FOUNDER
   return (
-    <article data-in="scale" className="group card mx-auto flex max-w-[36rem] items-center gap-4 p-3 sm:gap-6">
+    <article data-in="scale" className="group card sheen mx-auto flex max-w-[36rem] items-center gap-4 p-3 sm:gap-6">
       <div data-reveal="image" className="aspect-[4/5] w-28 shrink-0 overflow-hidden rounded-[1.1rem] sm:w-40">
         <img
           src={p.image}

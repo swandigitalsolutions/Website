@@ -71,7 +71,7 @@ export default function Contact() {
         </div>
 
         {/* on the home page only the form itself runs React, see islands.js */}
-        <div data-in="right" data-island="EnquiryForm" className="w-full max-w-[30rem] min-w-0">
+        <div data-in="door" data-island="EnquiryForm" className="w-full max-w-[30rem] min-w-0">
           <EnquiryForm />
         </div>
       </div>

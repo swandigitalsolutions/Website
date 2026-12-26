@@ -1,7 +1,8 @@
 import { COMPANY, whatsappHref } from '../data/company'
 import { PUBLISHED_LIST } from '../data/service-list'
 import { Brand } from './Navbar'
-import { XmasGreeting } from './Festive'
+import { FestiveGreeting } from './Festive'
+import QuickContact from './QuickContact'
 
 const COLUMNS = [
   { title: 'Services', links: PUBLISHED_LIST.map((s) => ({ label: s.name, href: `/services/${s.slug}/` })) },
@@ -42,7 +43,7 @@ export default function Footer() {
               Website design and software development company in Devanahalli, Bengaluru, working with businesses across Karnataka
               and beyond.
             </p>
-            <XmasGreeting />
+            <FestiveGreeting />
           </div>
           {COLUMNS.map((c) => (
             <nav key={c.title} aria-label={c.title}>
@@ -63,8 +64,10 @@ export default function Footer() {
             </nav>
           ))}
         </div>
-        <div className="flex flex-col gap-x-8 gap-y-2 border-t border-line/15 py-6 text-[0.875rem] text-muted sm:flex-row sm:pr-20 sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Swan Digital Solutions. All rights reserved.</p>
+        <div className="flex flex-col gap-x-8 gap-y-2 border-t border-line/15 py-6 text-[0.875rem] max-sm:pb-24 text-muted sm:flex-row sm:pr-20 sm:items-center sm:justify-between">
+          <p>
+            © <span data-year suppressHydrationWarning>{new Date().getFullYear()}</span> Swan Digital Solutions. All rights reserved.
+          </p>
           <ul className="flex flex-wrap gap-x-7">
             {LEGAL.map((l) => (
               <li key={l.href}>
@@ -76,6 +79,7 @@ export default function Footer() {
           </ul>
         </div>
       </div>
+      <QuickContact />
     </footer>
   )
 }

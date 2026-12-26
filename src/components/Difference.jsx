@@ -16,7 +16,7 @@ export default function Difference() {
           </h2>
         </div>
 
-        <div data-in="scale" className="card mt-14 grid overflow-hidden md:mt-20 lg:grid-cols-[minmax(0,30rem)_1fr]">
+        <div data-in="scale" className="card sheen mt-14 grid overflow-hidden md:mt-20 lg:grid-cols-[minmax(0,30rem)_1fr]">
           <div className="p-3 sm:p-4">
             <div data-sweep className="overflow-hidden rounded-[1.1rem]">
               <div data-island="BeforeAfter">

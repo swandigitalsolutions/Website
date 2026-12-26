@@ -24,7 +24,8 @@ export function initDesktopMotion({ headings, reads }) {
         // Each word brightens over its own short stretch of the scroll, in
         // reading order, between the paragraph's top reaching 92% and about
         // 55% of the window (CSS: --r0/--r1 are its start and end).
-        const split = SplitText.create(el, { type: 'words', wordsClass: 'read-word' })
+        // Whole words stay readable as they are; a paragraph may not carry an aria-label.
+        const split = SplitText.create(el, { type: 'words', wordsClass: 'read-word', tag: 'span', aria: 'none' })
         const n = split.words.length
         split.words.forEach((word, i) => {
           const at = 6 + (n > 1 ? (i / (n - 1)) * 26 : 0)

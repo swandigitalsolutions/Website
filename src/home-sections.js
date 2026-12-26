@@ -11,11 +11,11 @@ import Process from './components/Process'
 import Team from './components/Team'
 import Internships from './components/Internships'
 import Contact from './components/Contact'
-import { ChristmasOffer } from './components/Festive'
+import { NewYearOffer } from './components/Festive'
 
 export const HOME_SECTIONS = [
   ['Hero', Hero],
-  ['ChristmasOffer', ChristmasOffer], // in season only (lib/season.js)
+  ['NewYearOffer', NewYearOffer], // in season only (lib/season.js)
   ['About', About],
   ['Services', Services],
   ['Works', Works],

@@ -71,7 +71,7 @@ export default function Internships() {
                 <ol data-stagger="rule" className="mt-5">
                   {JOURNEY.map((s, i) => (
                     <li key={s.title} className="grid grid-cols-[2.5rem_1fr] py-3.5">
-                      <span className="text-muted tabular-nums">{i + 1}</span>
+                      <span className="avatar justify-self-start text-muted tabular-nums">{i + 1}</span>
                       <p>
                         <span className="font-medium">{s.title}</span>
                         <span className="block text-[0.9375rem] text-muted">{s.desc}</span>

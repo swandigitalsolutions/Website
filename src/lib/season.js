@@ -1,16 +1,31 @@
-// The Christmas and New Year theme. Its pieces are part of every page's HTML
+// The New Year theme. Its pieces are part of every page's HTML
 // (components/Festive.jsx) but stay hidden unless <html> has .is-festive. A
 // tiny inline script in each pre-rendered page (scripts/prerender.mjs) adds
 // that class before the first paint during the season, by the visitor's own
 // date, so the theme comes and goes by itself with no rebuild and nothing
 // shifts as it appears. ?festive=1 or ?festive=0 previews it either way.
 
-// 1 December to 6 January, both inclusive (months count from 0).
-export const STARTS = { month: 11, day: 1 }
+// 26 December to 6 January, both inclusive (months count from 0).
+export const STARTS = { month: 11, day: 26 }
 export const ENDS = { month: 0, day: 6 }
 export const OFFER_ENDS = '6 January'
 
-export const OFFER_TEXT = 'Christmas offer: I would like the flat 30% off on your services.'
+export const OFFER_TEXT = 'New Year offer: I would like the flat 30% off on your services.'
+
+/** The year being welcomed: next year until 31 December, then this one. */
+export function newYear(date = new Date()) {
+  return date.getMonth() >= 6 ? date.getFullYear() + 1 : date.getFullYear()
+}
+
+/** Days, hours, minutes and seconds to midnight on 1 January. */
+export function countdown(now = new Date()) {
+  const left = Math.ceil((new Date(newYear(now), 0, 1) - now) / 1000)
+  if (left <= 0) return { done: true, parts: [0, 0, 0, 0] }
+  return {
+    done: false,
+    parts: [Math.floor(left / 86400), Math.floor(left / 3600) % 24, Math.floor(left / 60) % 60, left % 60],
+  }
+}
 
 /** Whether `date` falls in the festive season. */
 export function isFestive(date = new Date()) {

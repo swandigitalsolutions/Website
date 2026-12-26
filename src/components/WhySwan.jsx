@@ -31,7 +31,7 @@ const ICONS = [ClipboardList, Layers, Gauge, Rocket, MessagesSquare, LifeBuoy]
 
 export default function WhySwan() {
   return (
-    <section id="why-us" data-nav="about" data-tone="dark" className="panel band">
+    <section id="why-us" data-nav="about" data-tone="dark" className="panel band overflow-hidden">
       <div className="shell">
         <div className="mx-auto max-w-[44rem] text-center">
           <p className="kicker">Why Swan</p>
@@ -41,11 +41,11 @@ export default function WhySwan() {
           </h2>
         </div>
 
-        <ul data-stagger="tilt" className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 lg:grid-cols-3">
+        <ul data-stagger="turn" className="mt-14 grid gap-5 sm:grid-cols-2 md:mt-20 lg:grid-cols-3">
           {REASONS.map((r, i) => {
             const Icon = ICONS[i]
             return (
-              <li key={r.title} className="card spot p-6 md:p-8">
+              <li key={r.title} className="card spot sheen p-6 md:p-8">
                 <span className="spot-icon flex h-12 w-12 items-center justify-center rounded-2xl bg-red/15 text-red">
                   <Icon size={22} strokeWidth={1.8} aria-hidden="true" />
                 </span>

@@ -26,16 +26,23 @@
 // split headings into words and swing the slider (desktop-motion.js): a
 // phone never downloads it.
 
-export function initMotion() {
+/** `laidOut` resolves once every section has been laid out (start.js). */
+export function initMotion(laidOut) {
   const observers = []
   const fold = window.innerHeight * 0.92
+  const tops = new Map()
 
   // One read of every animated element's position, before any style is
   // written, so the page is laid out once (not once per element).
   const pick = (selector) => {
-    const els = [...document.querySelectorAll(selector)]
-    const tops = els.map((el) => el.getBoundingClientRect().top)
-    return els.filter((_, i) => tops[i] > fold)
+    // A section that starts below the fold answers for everything in it:
+    // measuring inside it would force it to be laid out now.
+    const below = (el) => {
+      const section = el.closest('main > section, main > [data-island] > section')
+      if (section && !tops.has(section)) tops.set(section, section.getBoundingClientRect().top)
+      return (section && tops.get(section) > fold) || el.getBoundingClientRect().top > fold
+    }
+    return [...document.querySelectorAll(selector)].filter(below)
   }
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   // The read-along paragraph needs scroll-driven animations and a desktop to
@@ -50,6 +57,16 @@ export function initMotion() {
   document.querySelectorAll('.panel .kicker:not([data-in])').forEach((el) => el.setAttribute('data-in', 'kicker'))
   const footGrid = document.querySelector('footer .shell > .grid')
   if (footGrid && !footGrid.hasAttribute('data-stagger')) footGrid.setAttribute('data-stagger', '')
+  // On a phone a list is a tall stack: started together, most of its items
+  // would play their entrance below the screen, unseen, all at once. There
+  // each item enters by itself as it comes into view. (Ruled rows and the
+  // swiping project row still go as one.)
+  if (!fine) {
+    document.querySelectorAll('[data-stagger]:not([data-stagger="rule"], [data-stagger="fan"])').forEach((list) => {
+      list.removeAttribute('data-stagger')
+      ;[...list.children].forEach((item) => item.hasAttribute('data-in') || item.setAttribute('data-in', ''))
+    })
+  }
   const images = pick('[data-reveal="image"]')
   const blocks = pick('[data-in], [data-grow]')
   const lists = pick('[data-stagger]')
@@ -74,13 +91,20 @@ export function initMotion() {
       entries.forEach((e) => {
         if (!e.isIntersecting) return
         enter.unobserve(e.target)
+        // Flicked straight past (it is already above the screen): just show
+        // it. An entrance nobody sees would only cost the scroll frames.
+        if (e.boundingClientRect.bottom < 0) {
+          e.target.classList.remove('will-in', 'will-reveal')
+          return
+        }
         if (e.target.matches('[data-reveal]')) {
           e.target.classList.replace('will-reveal', 'is-revealed')
         } else {
           e.target.classList.add('is-in')
         }
       }),
-    { rootMargin: '0px 0px -12% 0px' },
+    // Everything above the screen counts as entered, so nothing stays hidden.
+    { rootMargin: '100000px 0px -12% 0px' },
   )
   ;[...images, ...blocks, ...lists].forEach((el) => enter.observe(el))
   observers.push(enter)
@@ -122,12 +146,13 @@ export function initMotion() {
             )
           }
         }),
-      { rootMargin: '0px 0px -10% 0px' },
+      { rootMargin: '100000px 0px -10% 0px' },
     )
     headings.forEach((el) => headingWatch.observe(el))
     observers.push(headingWatch)
     const reads = reading ? [...document.querySelectorAll('[data-read]')] : []
-    import('./desktop-motion').then(({ initDesktopMotion }) => {
+    // After the sections are laid out: splitting text measures it.
+    Promise.all([import('./desktop-motion'), laidOut]).then(([{ initDesktopMotion }]) => {
       if (!stopped) stopDesktop = initDesktopMotion({ headings, reads })
     })
   } else {

@@ -20,9 +20,12 @@ if (!fs.readFileSync(path.join(root, 'vercel.json'), 'utf8').includes(loaderHash
   throw new Error(`The page loader changed. Put ${loaderHash} in the script-src of vercel.json.`)
 }
 
-// Turns the Christmas theme on before the first paint, in season by the
+// Turns the New Year theme on before the first paint, in season by the
 // visitor's own date (same rule as lib/season.js; ?festive=1/0 previews).
-const SEASON = `(function(){var d=new Date(),m=d.getMonth(),t=d.getDate(),q=/[?&]festive=([01])/.exec(location.search),on=q?q[1]==='1':(m===${STARTS.month}&&t>=${STARTS.day})||(m===${ENDS.month}&&t<=${ENDS.day});if(on)document.documentElement.classList.add('is-festive')})()`
+// .is-lazy lets the sections below the first screen be laid out afterwards,
+// one by one (motion/start.js). A link to a section, opened or tapped, ends
+// that at once: the jump needs the true heights of everything above it.
+const SEASON = `(function(){var d=new Date(),m=d.getMonth(),t=d.getDate(),q=/[?&]festive=([01])/.exec(location.search),on=q?q[1]==='1':(m===${STARTS.month}&&t>=${STARTS.day})||(m===${ENDS.month}&&t<=${ENDS.day});c=document.documentElement.classList;if(on)c.add('is-festive');if(!location.hash){c.add('is-lazy');addEventListener('click',function(e){if(e.target.closest('a[href*="#"]'))c.remove('is-lazy')},true)}})()`
 const seasonHash = `'sha256-${createHash('sha256').update(SEASON).digest('base64')}'`
 if (!fs.readFileSync(path.join(root, 'vercel.json'), 'utf8').includes(seasonHash)) {
   throw new Error(`The season script changed. Put ${seasonHash} in the script-src of vercel.json.`)
@@ -33,7 +36,10 @@ function bake(file, slug, legal = false) {
     .readFileSync(file, 'utf8')
     .replace(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g, (_, href) => {
       const css = fs.readFileSync(path.join(dist, href), 'utf8').replace(/<\/style/gi, '<\\/style')
-      return `<style>${css}</style>`
+      // The disabled link is never fetched. It tells the app's loader this
+      // stylesheet is already here: without it, the first lazy import loaded
+      // the whole file again, restarting the fonts and a full page layout.
+      return `<style>${css}</style><link rel="stylesheet" href="${href}" disabled>`
     })
     // Paint the pre-rendered page first. The app starts once the page has
     // loaded and the browser is idle, or at once on the first tap or key press.
